@@ -71,6 +71,7 @@ concepts/       study notes: databases, version control, the five pillars, BI, d
 courses/        one folder per course, with the final write-up
 competitions/   one folder per competition: report, discussion posts, final code
 data/           competition_results.csv (best result of each competition)
+notebooks/      a notebook and a small utility script that load the results table
 ```
 
 Competition data, submission files and large backups are **not** included, out of respect for each competition's rules.
@@ -131,6 +132,7 @@ concepts/       notas de estudo: bancos de dados, controle de versão, os cinco 
 courses/        uma pasta por curso, com o documento final
 competitions/   uma pasta por competição: relatório, posts da discussão, código final
 data/           competition_results.csv (melhor resultado de cada competição)
+notebooks/      um notebook e um script utilitário que carregam a tabela de resultados
 ```
 
 Os dados das competições, os arquivos de envio e os backups grandes **não** estão incluídos, em respeito às regras de cada competição.
