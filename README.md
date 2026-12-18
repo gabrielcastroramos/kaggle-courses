@@ -80,6 +80,7 @@ Competition data, submission files and large backups are **not** included, out o
 
 - LinkedIn: <https://www.linkedin.com/in/gabriel-castro-ramos/>
 - Kaggle profile: <https://www.kaggle.com/gabrielcastroramos>
+- Kaggle write-up (PT-BR and EN), *What I learned by completing every Kaggle Learn course*: <https://kaggle.com/writeups/gabrielcastroramos/o-que-aprendi-ao-zerar-os-cursos-do-kaggle-learn>
 
 ---
 
@@ -141,6 +142,7 @@ Os dados das competições, os arquivos de envio e os backups grandes **não** e
 
 - LinkedIn: <https://www.linkedin.com/in/gabriel-castro-ramos/>
 - Perfil no Kaggle: <https://www.kaggle.com/gabrielcastroramos>
+- Writeup no Kaggle (PT-BR e inglês), *O que aprendi ao concluir todos os cursos do Kaggle Learn*: <https://kaggle.com/writeups/gabrielcastroramos/o-que-aprendi-ao-zerar-os-cursos-do-kaggle-learn>
 
 ---
 
