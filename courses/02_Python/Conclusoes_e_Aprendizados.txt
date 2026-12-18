@@ -174,8 +174,8 @@ Resumo, em linguagem normal, do que aprendi neste curso.
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-No curso anterior aprendi o básico de programação. Neste, aprendi a
-usar o Python "de verdade": escrever funções mais flexíveis, repetir tarefas
+O curso anterior cobriu o básico de programação. Neste, aprofundei o
+Python aplicado a dados: escrever funções mais flexíveis, repetir tarefas
 com loops, organizar dados em listas e dicionários, limpar textos, usar
 código feito por outras pessoas e caçar bugs. Os exemplos eram jogos
 (blackjack, caça-níquel, Mario Kart), mas as habilidades são as mesmas da

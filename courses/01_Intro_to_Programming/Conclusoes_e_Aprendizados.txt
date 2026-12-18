@@ -7,7 +7,7 @@ Plataforma: Kaggle Learn
 Linguagem: Python
 
 Objetivo do processo:
-  aprender programação do zero, pensando em ciência de dados e
+  praticar programação em Python, pensando em ciência de dados e
   machine learning.
 
 DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
@@ -189,7 +189,7 @@ SOBRE O AMBIENTE DO KAGGLE
 - As funções q1.check(), q2.check() etc. apenas validam ou marcam o
   exercício; em alguns casos (como a Q5 da Lição 4) não há resposta certa.
 
-SOBRE ML (primeiro contato)
+SOBRE ML (introdução)
 - Observar padrões simples nos dados (ex.: sexo) já dá um baseline decente.
 - Random Forest = várias árvores que votam; o resultado foi 0.77511 usando
   apenas 4 colunas.
@@ -205,11 +205,11 @@ Resumo, em linguagem normal, do que aprendi neste curso.
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Eu nunca tinha programado e saí do curso sabendo escrever pequenos
-programas em Python que calculam coisas, tomam decisões e trabalham com
-conjuntos de dados. Ainda fiz uma submissão de verdade numa competição de
-machine learning (Titanic) e tirei 77,5% de acerto, só copiando e entendendo
-o básico do código. Ou seja: já saí usando o que aprendi.
+Neste curso, pratiquei Python aplicado a dados: escrevi pequenos programas
+que calculam coisas, tomam decisões e trabalham com conjuntos de dados. Ainda
+fiz uma submissão de verdade numa competição de machine learning (Titanic) e
+tirei 77,5% de acerto, seguindo o tutorial e entendendo o código. Ou seja: já
+saí aplicando o que pratiquei.
 
 ---------------------------------------------------------------------
 AS 5 IDEIAS DO CURSO (E O QUE CADA UMA SIGNIFICA)
@@ -288,7 +288,7 @@ O QUE EU FIZ DE CONCRETO
 - Usei uma função escrita por outras pessoas (get_labels) para ler tabelas
   nutricionais - e essa é uma habilidade importante: no dia a dia você vai
   usar muito código que não escreveu.
-- No bônus, treinei meu primeiro modelo de machine learning, um Random
+- No bônus, treinei um modelo de machine learning, um Random
   Forest, no Titanic e submeti o resultado: 0.77511 de pontuação.
 
 ---------------------------------------------------------------------

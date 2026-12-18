@@ -77,6 +77,7 @@ Competition data, submission files and large backups are **not** included, out o
 
 ### 🔗 Links
 
+- LinkedIn: <https://www.linkedin.com/in/gabriel-castro-ramos/>
 - Kaggle profile: <https://www.kaggle.com/gabrielcastroramos>
 
 ---
@@ -136,6 +137,7 @@ Os dados das competições, os arquivos de envio e os backups grandes **não** e
 
 ### 🔗 Links
 
+- LinkedIn: <https://www.linkedin.com/in/gabriel-castro-ramos/>
 - Perfil no Kaggle: <https://www.kaggle.com/gabrielcastroramos>
 
 ---

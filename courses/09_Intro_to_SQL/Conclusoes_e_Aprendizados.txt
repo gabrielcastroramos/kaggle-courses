@@ -256,7 +256,7 @@ O QUE EU FIZ DE CONCRETO
 - Mostrei que o táxi em Chicago anda mais devagar às 17h (14,7 mph) e mais
   rápido às 5h (34,5 mph).
 - Encontrei os usuários do Hacker News com mais de 10 mil posts.
-- Fiz meu primeiro JOIN e listei quem mais responde sobre BigQuery no
+- Fiz um JOIN e listei quem mais responde sobre BigQuery no
   Stack Overflow.
 
 ---------------------------------------------------------------------
