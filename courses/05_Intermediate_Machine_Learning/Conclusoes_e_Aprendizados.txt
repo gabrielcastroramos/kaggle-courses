@@ -1,0 +1,275 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - "INTERMEDIATE MACHINE LEARNING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 27/11/2026
+Plataforma: Kaggle Learn
+Linguagem e bibliotecas: Python, pandas, scikit-learn, XGBoost
+
+Objetivo do processo:
+  melhorar a qualidade de modelos de machine learning em dados reais.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (7 lições):
+  1. Introduction
+  2. Missing Values
+  3. Categorical Variables
+  4. Pipelines
+  5. Cross-Validation
+  6. XGBoost
+  7. Data Leakage
+
+Dados e competição: Housing Prices Competition for Kaggle Learn Users, a
+previsão do preço de casas. O erro é medido na escala de dólares: quanto
+MENOR, melhor.
+
+---------------------------------------------------------------------
+LIÇÃO 1 - INTRODUCTION
+---------------------------------------------------------------------
+- 7 features; 80% dos dados para treino e 20% para validação.
+- Cinco Random Forests comparados (MAE):
+    1: 24015 | 2: 23740 | 3: 23528 | 4: 23996 | 5: 23706
+- Melhor: model_3 (criterion='absolute_error').
+- Envio: Public Score 20998.83780.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - MISSING VALUES
+---------------------------------------------------------------------
+- Treino com 1168 linhas e 36 colunas numéricas; 3 colunas com vazios
+  (LotFrontage 212, MasVnrArea 6, GarageYrBlt 58; total 276).
+- MAE de cada abordagem:
+    imputar pela mediana ......... 17791,60
+    apagar as colunas ............ 17837,83
+    imputar pela média ........... 18062,89
+- Envio com a mediana: Public Score 16619.07644.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - CATEGORICAL VARIABLES
+---------------------------------------------------------------------
+- MAE de cada abordagem:
+    codificação ordinal .......... 17098,02
+    one-hot ...................... 17525,35
+    descartar as categorias ...... 17837,83
+- Condition2, Functional e RoofMatl descartadas na codificação ordinal, por
+  terem categorias só na validação.
+- Cardinalidade: 3 colunas com mais de 10 categorias; Neighborhood precisa de
+  25 colunas no one-hot.
+- Em 10.000 linhas e 100 categorias: o one-hot acrescenta 990.000 entradas; a
+  ordinal, nenhuma.
+- Envio com a ordinal: Public Score 16162.43138.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - PIPELINES
+---------------------------------------------------------------------
+- Preparo das colunas e modelo reunidos em um Pipeline com
+  ColumnTransformer.
+- MAE de validação 17540,47 (referência do exercício: cerca de 17862).
+- Envio: Public Score 16424.15057.
+
+---------------------------------------------------------------------
+LIÇÃO 5 - CROSS-VALIDATION
+---------------------------------------------------------------------
+- Função get_score com pipeline e cross_val_score (3 divisões).
+- Teste de 50 a 400 árvores (valores lidos do gráfico, aproximados):
+    50: 18354 | 100: 18395 | 150: 18289 | 200: 18248
+    250: 18255 | 300: 18275 | 350 e 400: 18270
+- Escolhido: 200 árvores.
+- Lição sem envio.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - XGBOOST
+---------------------------------------------------------------------
+- MAE de validação:
+    n_estimators=1000, learning_rate=0.05 .... 17224,28
+    padrão ................................... 18161,82
+    n_estimators=1 (piora proposital) ........ 42678,82
+- Envio com todos os dados: Public Score 14964.12435 (melhor de todos).
+
+---------------------------------------------------------------------
+LIÇÃO 7 - DATA LEAKAGE
+---------------------------------------------------------------------
+- Q1 e Q2: previsão de cadarços. Usar o couro (gasto ou encomendado) depende
+  de quando essa informação fica disponível.
+- Q3: criptomoeda. Não há vazamento, mas medir o acerto no preço engana; o
+  melhor alvo seria a variação do preço.
+- Q4: infecções em cirurgias. A taxa por cirurgião pode vazar o alvo e
+  contaminar o teste.
+- Q5: preços de casas. A feature mais arriscada é a 2, o preço médio de venda
+  no bairro.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. Imputar pela média foi pior que apagar colunas (Lição 2)
+   - Esperávamos o contrário.
+   - Possíveis causas: ruído e uma média que não representa bem os vazios.
+   - Solução: testar a mediana, que ficou ligeiramente melhor.
+
+2. Categorias que só existem na validação (Lição 3)
+   - Sintoma: o codificador ordinal daria erro.
+   - Solução: descartar as colunas problemáticas; no envio, atribuir -1 a
+     categorias desconhecidas.
+
+3. Pipeline com score pior (Lição 4)
+   - O envio ficou atrás do anterior (16424 contra 16162).
+   - Possíveis causas, não testadas: treino com menos dados e outro preparo.
+   - Aprendizado: organizar o código não garante resultado melhor.
+
+4. Gráfico que exagerava a diferença (Lição 5)
+   - O eixo cobria só uns 18.240 a 18.400; a diferença era menor que 1%.
+
+5. ValueError no envio do XGBoost (Lição 6)
+   - Sintoma: "DataFrame.dtypes for data must be int, float, bool or
+     category".
+   - Suposição inicial: os dados estariam prontos.
+   - Causa provável: colunas de one-hot vazias em um dos conjuntos viraram
+     tipo object ao juntar treino e validação.
+   - Solução: preencher com 0 e converter para número.
+
+6. FutureWarning do fillna (Lição 6)
+   - Não era erro: o envio foi salvo.
+   - Solução: converter para float antes do fillna.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+VALORES AUSENTES
+- Apagar colunas, ou imputar com SimpleImputer (média, mediana, mais
+  frequente, constante).
+- fit_transform no treino; apenas transform na validação e no teste.
+
+VARIÁVEIS CATEGÓRICAS
+- select_dtypes, OrdinalEncoder, OneHotEncoder(handle_unknown='ignore').
+- Cardinalidade orienta a escolha: one-hot para poucas categorias.
+
+PIPELINES
+- Pipeline e ColumnTransformer: um fit e um predict com o preparo junto.
+
+AVALIAÇÃO
+- cross_val_score com neg_mean_absolute_error (multiplicar por -1).
+- MAEs medidos com divisões ou features diferentes não são comparáveis
+  diretamente.
+
+XGBOOST
+- Árvores em sequência, cada uma corrigindo as anteriores.
+- n_estimators e learning_rate trabalham juntos.
+
+VAZAMENTO DE DADOS
+- Target leakage: a feature carrega informação do alvo ou do futuro.
+- Contaminação treino-teste: dados de avaliação influenciam o preparo.
+
+EVOLUÇÃO NA COMPETIÇÃO
+    Envio                       Public Score
+    Introduction                 20998.83780
+    Missing Values               16619.07644
+    Categorical Variables        16162.43138
+    Pipelines                    16424.15057
+    XGBoost                      14964.12435
+- Melhor marca antes do curso: 17911.38184. Ganho no curso: cerca de 2947
+  (16,5%).
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Você já sabia treinar um modelo. Neste curso aprendeu a lidar com dados
+bagunçados (com buracos e com texto), a organizar o preparo, a testar com mais
+confiança, a usar um algoritmo mais forte e a desconfiar de resultados bons
+demais. Na competição de preços de casas, o erro caiu de 17,9 mil para
+15 mil.
+
+---------------------------------------------------------------------
+AS IDEIAS DO CURSO
+---------------------------------------------------------------------
+
+1) BURACOS NOS DADOS: "o que colocar no espaço em branco?"
+   Pode apagar a coluna ou preencher com um valor (média, mediana, zero...).
+       imputer = SimpleImputer(strategy='median')
+       imputer.fit_transform(X_train)
+       imputer.transform(X_valid)
+   Pense no que o vazio significa: sem garagem não é o mesmo que "ano
+   desconhecido".
+
+2) TEXTO: "o computador só entende números".
+   - Ordinal: cada categoria vira um número (1 coluna).
+   - One-hot: cada categoria vira uma coluna de sim ou não.
+   Muitas categorias deixam o one-hot enorme.
+
+3) PIPELINE: "uma linha de montagem".
+   Os dados entram, são preparados e vão para o modelo, sempre do mesmo jeito.
+       my_pipeline.fit(X_train, y_train)
+       my_pipeline.predict(X_test)
+
+4) VALIDAÇÃO CRUZADA: "várias provas em vez de uma".
+   Os dados são divididos em partes, e cada uma vira prova uma vez. A média é
+   mais confiável que uma nota só.
+
+5) XGBOOST: "um time que aprende com os erros".
+   No Random Forest, as árvores opinam separadamente. No XGBoost, cada nova
+   árvore tenta corrigir o erro das anteriores.
+       XGBRegressor(n_estimators=1000, learning_rate=0.05)
+   Muitas árvores com passos pequenos costumam funcionar bem.
+
+6) VAZAMENTO DE DADOS: "colar na prova sem perceber".
+   O modelo usa algo que não existirá na hora de prever. A pergunta que
+   resolve: "eu teria essa informação no momento da previsão?"
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Nunca use fit na validação ou no teste: só transform.
+- Pode surgir no teste uma categoria que o treino nunca viu.
+- A técnica "melhor na teoria" nem sempre vence: teste.
+- Olhe a escala do gráfico antes de achar a diferença grande.
+- Ao juntar tabelas com colunas vazias, confira os tipos.
+- Warning não é erro.
+- Nota boa demais pede investigação.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Comparei formas de tratar valores ausentes e textos.
+- Montei um pipeline completo.
+- Usei validação cruzada para escolher o número de árvores.
+- Treinei modelos XGBoost.
+- Resolvi um erro de tipos para conseguir enviar o modelo.
+- Fiz cinco envios na competição. Melhor resultado: 14964.12435.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Trate vazios e textos: isso libera informação para o modelo.
+2. Aprenda o preparo no treino e apenas aplique no resto.
+3. Pipeline organiza; validação cruzada mede melhor.
+4. XGBoost é forte, mas depende dos parâmetros.
+5. Pergunte sempre: "eu teria essa informação na hora de prever?"
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Competição planejada para o futuro: House Prices - Advanced Regression
+  Techniques, para aplicar tudo em um projeto mais independente. Ficou para
+  depois porque este curso já teve várias submissões em outra competição.
+- Próximo curso pela lista do Kaggle: Data Visualization.
+- Intro to SQL fica para mais adiante.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

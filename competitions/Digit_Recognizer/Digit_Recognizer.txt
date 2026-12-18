@@ -1,0 +1,97 @@
+DIGIT RECOGNIZER
+================
+
+Data: 30/11/2026
+Tipo: competição Getting Started do Kaggle (treino, leaderboard contínuo, sem prêmio)
+Link: https://www.kaggle.com/competitions/digit-recognizer
+Notebook: "Digit Recognizer - CNN" (Version 1), criado com Code > New Notebook na
+página da competição, GPU T4 x2.
+Ponto de partida: fim do curso 13 (Computer Vision), aplicando o que foi visto nas
+lições 5 (convnet própria) e 6 (data augmentation).
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Reconhecer dígitos de 0 a 9 escritos à mão (conjunto MNIST).
+Métrica: acurácia. MAIOR é melhor.
+Envio: CSV com as colunas ImageId (começa em 1) e Label.
+
+
+2. OS DADOS
+-----------
+- train.csv: 42000 imagens 28x28 em tons de cinza (coluna label + 784 pixels).
+- test.csv: 28000 imagens sem rótulo.
+- Caminho: /kaggle/input/competitions/digit-recognizer
+- Pré-processamento: reshape para (28, 28, 1) e pixels divididos por 255.
+
+
+3. VERSÕES E SCORES
+-------------------
+Version 1: CNN própria treinada do zero.
+  - Augmentation: RandomRotation(0.05), RandomTranslation(0.1, 0.1), RandomZoom(0.1)
+    (sem flip: um dígito espelhado deixa de ser o mesmo dígito).
+  - 2 blocos [Conv2D-BN-Conv2D-BN-MaxPool-Dropout(0.25)] com 32 e 64 filtros;
+    cabeça Flatten, Dense(256) + BN + Dropout(0.4), Dense(10, softmax).
+  - Adam 1e-3, EarlyStopping(val_accuracy, patience 6, restore_best_weights),
+    ReduceLROnPlateau(val_loss, fator 0.5, patience 2).
+  - Validação: 10% estratificado.
+  - Resultados reais: 121 s, 18 épocas (~6 s cada; a 1ª levou 15 s); melhor
+    val_accuracy 0.9957 (época 12).
+  - Score: 0.99457.
+
+
+4. DESAFIOS
+-----------
+- Nenhum erro. Na época 1, a val_accuracy foi 0.30 (BatchNorm ainda ajustando as
+  estatísticas); na época 2 já foi 0.98.
+
+
+5. APRENDIZADOS
+---------------
+- Para imagens pequenas e simples, uma CNN própria treinada do zero basta (não precisa
+  de base pré-treinada nem de internet).
+- A augmentation precisa fazer sentido para os dados: rotação e deslocamento leves
+  sim; flip não.
+- ReduceLROnPlateau + EarlyStopping: a taxa de aprendizado caiu de 1e-3 até ~3e-5 e
+  a validação foi subindo de 0.990 para 0.996.
+- O score (0.99457) ficou perto da validação (0.9957): validação confiável.
+
+
+6. CÓDIGO PRINCIPAL (resumo)
+----------------------------
+model = tf.keras.Sequential([
+    tf.keras.Input(shape=(28, 28, 1)),
+    layers.RandomRotation(0.05), layers.RandomTranslation(0.1, 0.1), layers.RandomZoom(0.1),
+    layers.Conv2D(32, 3, padding='same', activation='relu'), layers.BatchNormalization(),
+    layers.Conv2D(32, 3, padding='same', activation='relu'), layers.BatchNormalization(),
+    layers.MaxPool2D(), layers.Dropout(0.25),
+    layers.Conv2D(64, 3, padding='same', activation='relu'), layers.BatchNormalization(),
+    layers.Conv2D(64, 3, padding='same', activation='relu'), layers.BatchNormalization(),
+    layers.MaxPool2D(), layers.Dropout(0.25),
+    layers.Flatten(), layers.Dense(256, activation='relu'), layers.BatchNormalization(),
+    layers.Dropout(0.4), layers.Dense(10, activation='softmax'),
+])
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+              loss='sparse_categorical_crossentropy', metrics=['accuracy'])
+model.fit(X_tr, y_tr, validation_data=(X_va, y_va), epochs=40, batch_size=128,
+          callbacks=[EarlyStopping(...), ReduceLROnPlateau(...)])
+submission = pd.DataFrame({'ImageId': np.arange(1, 28001), 'Label': predictions})
+submission.to_csv('submission_v1.csv', index=False)
+
+
+7. IDEIAS PARA UMA PRÓXIMA TENTATIVA
+------------------------------------
+- Treinar o modelo final com 100% do treino pelo melhor número de épocas.
+- Ensemble: média das probabilidades de 3 a 5 CNNs com sementes diferentes.
+- TTA (média das previsões com pequenas variações das imagens de teste).
+
+
+8. NOTA SOBRE A ABORDAGEM (velocidade x desempenho)
+---------------------------------------------------
+Esta versão foi feita priorizando simplicidade: uma única CNN, uma única execução de
+121 s, sem ensemble. Foi uma competição institucional, para praticar o que o curso 13
+ensinou (convnet própria e data augmentation). Aqui o espaço para melhorar é pequeno:
+o score (0.99457) já está perto do teto, e os itens da seção 7 (100% do treino,
+ensemble, TTA) trariam ganho marginal. Citado de memória e não verificado: ensembles de
+CNNs costumam chegar a cerca de 0.997. Numa situação real, o certo é o meio termo entre
+qualidade e tempo, acelerando só quando a demora for extrema.

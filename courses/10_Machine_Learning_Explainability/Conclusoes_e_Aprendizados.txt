@@ -1,0 +1,342 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "MACHINE LEARNING EXPLAINABILITY" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 29/11/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, scikit-learn (RandomForestRegressor,
+RandomForestClassifier, PartialDependenceDisplay), eli5
+(PermutationImportance), shap, pandas, matplotlib
+
+Objetivo do processo:
+  aprender a extrair insights de modelos de machine learning ("abrir a
+  caixa-preta").
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (5 lições):
+  1. Use Cases for Model Insights
+  2. Permutation Importance
+  3. Partial Plots
+  4. SHAP Values
+  5. Advanced Uses of SHAP Values
+
+Observação: em várias questões eu segui adiante sem colar a mensagem do
+check(). O curso foi concluído até a mensagem final ("Congratulations").
+
+---------------------------------------------------------------------
+LIÇÃO 1 - USE CASES FOR MODEL INSIGHTS
+---------------------------------------------------------------------
+Só leitura, sem exercícios. Para que servem os insights: depurar o modelo,
+orientar a criação de features, decidir que dados coletar, apoiar decisões
+humanas e gerar confiança no modelo.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - PERMUTATION IMPORTANCE
+---------------------------------------------------------------------
+Dados: tarifas de táxi em Nova York. Modelo: RandomForestRegressor
+(first_model), com as coordenadas de embarque e desembarque e o número de
+passageiros.
+- Q1 (conceitual): as 4 coordenadas devem importar (definem a distância);
+  passenger_count provavelmente não, porque a tarifa não costuma depender
+  dele.
+- Q2: PermutationImportance(first_model, random_state=1).fit(val_X, val_y).
+  Check confirmado ("Nice job!"). Resultado:
+    dropoff_latitude ..... 0,8426
+    pickup_latitude ...... 0,8269
+    pickup_longitude ..... 0,5943
+    dropoff_longitude .... 0,5387
+    passenger_count ..... -0,0020  (o modelo não usa)
+- Q3 (conceitual): por que a latitude pesa mais que a longitude? Hipóteses:
+  as viagens variam mais no sentido norte-sul, preços diferentes por região,
+  pedágios em vias norte-sul.
+- Q4: criadas as features abs_lon_change e abs_lat_change (distância
+  absoluta em cada direção) e calculada a importância no second_model. A
+  tabela não foi registrada; a expectativa era essas duas aparecerem entre as mais
+  importantes.
+- Q5 (conceitual): a escala da feature não altera a permutation importance
+  num modelo de árvore. As features de distância pesam porque a distância
+  define a tarifa.
+- Q6 (conceitual): importância alta não diz se andar no sentido norte-sul é
+  mais caro. Pode ser só que essas distâncias são maiores nos dados.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - PARTIAL PLOTS
+---------------------------------------------------------------------
+Mesmos dados do táxi. A versão atual do curso usa o PartialDependenceDisplay
+do scikit-learn (e não mais a biblioteca pdpbox).
+- Q1: PDP de pickup_longitude em forma de U, e um loop com o PDP de todas as
+  features. O U aparece porque, sem features de distância, a coordenada
+  funciona como substituta dela: embarcar no meio da cidade significa, em
+  média, corridas mais curtas.
+- Q2: PDP 2D de pickup_longitude x dropoff_longitude (tupla dentro da
+  lista). Tarifas menores na diagonal, onde embarque e desembarque ficam
+  próximos.
+- Q3: leitura do gráfico 2D. Embarque em -73.955 deu cerca de US$ 14 a 15;
+  em -73.98, cerca de US$ 8. Resposta: 15 - 8 (≈ US$ 7 de economia).
+  Observação: o desembarque em -74 ficava fora do eixo, e a leitura foi pela
+  borda de baixo do gráfico.
+- Q4: com as features de distância no modelo, o PDP de pickup_longitude fica
+  bem mais plano: a coordenada deixa de representar a distância.
+- Q5 (conceitual): um PDP mais inclinado não garante importância maior. Uma
+  feature pode ter efeito forte, mas quase nunca variar nos dados.
+- Q6: criar um y em que o PDP de X1 sobe entre -1 e 1 e desce fora disso:
+    y = -2 * X1 * (X1 < -1) + X1 - 2 * X1 * (X1 > 1) - X2
+- Q7: criar um caso com PDP plano e importância alta: y = X1 * X2, com X1 e
+  X2 simétricos em torno de 0. Os efeitos de X1 se cancelam na média (PDP
+  plano), mas o modelo depende dele. Resultado da importância:
+    X2 ... 1,9866
+    X1 ... 1,9694
+
+---------------------------------------------------------------------
+LIÇÃO 4 - SHAP VALUES
+---------------------------------------------------------------------
+Dados: readmissão hospitalar (hospital-readmissions). Modelo:
+RandomForestClassifier (my_model). Cenário: explicar o modelo para médicos.
+- Step 1: visão geral rápida com permutation importance. Destaque:
+  number_inpatient (número de internações anteriores).
+- Step 2: PDP de number_inpatient. Mais internações anteriores, maior a
+  probabilidade prevista de readmissão (coerente com a intuição médica).
+  Obs.: o enunciado escreve "num_inpatient", mas a coluna se chama
+  number_inpatient.
+- Step 3: PDP de time_in_hospital, para comparar. Segundo o enunciado da
+  Step 4, a diferença entre o menor e o maior valor ficou em torno de 5%.
+- Step 4: taxa real de readmissão para cada valor de time_in_hospital:
+    all_train = pd.concat([train_X, train_y], axis=1)
+    all_train.groupby(['time_in_hospital']).mean().readmitted.plot()
+  Serve para conferir se o PDP é coerente com os dados brutos.
+- Step 5: função patient_risk_factors(model, patient_data), que desenha um
+  SHAP force plot do paciente: vermelho aumenta o risco, azul diminui. O
+  código trata as duas versões do shap (lista ou array com a classe na
+  última dimensão) e usa a classe 1 (readmitido).
+
+---------------------------------------------------------------------
+LIÇÃO 5 - ADVANCED USES OF SHAP VALUES
+---------------------------------------------------------------------
+Mesmos dados da readmissão. Summary plots e dependence plots.
+- Q1: maior amplitude de efeitos: diag_1_428 (poucos pacientes com SHAP
+  values grandes esticam a faixa). Resposta dada de memória, sem
+  ver o gráfico.
+- Q2 (conceitual): a amplitude não indica a permutation importance, porque
+  depende de poucos casos extremos.
+- Q3: maior efeito ao mudar de 0 para 1: diag_1_428 (pontos vermelhos e
+  azuis mais separados). Também dada de memória.
+- Q4 (conceitual): pontos vermelhos e azuis misturados (num_lab_procedures)
+  indicam interação com outras features.
+- Q5 (conceitual): leitura de um dependence plot com interação. A última
+  frase da solução oficial parece ter um erro de digitação: pelo próprio
+  raciocínio, o efeito é mais positivo quando other_feature é BAIXO.
+- Q6: dependence plots de num_lab_procedures e num_medications:
+    shap.dependence_plot('num_lab_procedures', shap_values[1], small_val_X)
+    shap.dependence_plot('num_medications', shap_values[1], small_val_X)
+  Solução oficial: num_lab_procedures é uma nuvem sem padrão claro (mas com
+  efeitos diferentes de zero). num_medications sobe até cerca de 20
+  medicamentos e depois desce, um padrão a discutir com os médicos.
+
+---------------------------------------------------------------------
+DEPOIS DO CURSO - VOLTA À COMPETIÇÃO HOUSE PRICES (29 e 30/11/2026)
+---------------------------------------------------------------------
+Objetivo: usar o que o curso ensinou para melhorar o 0.12039 (V3, blend de
+XGBoost e Lasso). Registro completo em
+Competitions/House_Prices/House_Prices.txt.
+- Diagnóstico: permutation importance e SHAP no XGBoost da V3. A feature
+  mais importante foi TotalSF (criada por mim na V2), seguida de
+  OverallQual. 163 de 292 features com importância <= 0.
+- Como o modelo depende muito da área, investiguei os outliers de área: as
+  casas 524 e 1299 do treino são enormes, baratas e vendas Partial.
+- Validação cruzada nas casas normais: tirar as duas do treino melhorou o
+  blend de 0,11064 para 0,10943 (o ganho veio quase todo do Lasso).
+- O teste tem uma casa com o mesmo perfil (2550). A V4 previa US$ 726 mil
+  para ela; a V3, US$ 409 mil.
+- Envios:
+    V4  (sem os outliers no treino) ................... 0.12292 (pior)
+    V4b (V4, mas a previsão da V3 na casa 2550) ....... 0.11940 (melhor)
+  Novo melhor resultado na competição, o primeiro abaixo de 0,12.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. Log do TensorFlow ao importar o eli5 (Lições 2, 3 e 4)
+   - Sintoma: linhas "Unable to register cuFFT / cuDNN / cuBLAS factory".
+   - Causa: o eli5 carrega o TensorFlow, que escreve esses logs direto do
+     C++. Por isso o warnings.filterwarnings não funciona.
+   - Tentativa 1: os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3" no topo. Só tirou
+     a linha do cuFFT.
+   - Solução que funcionou: fazer o import com o stderr do sistema
+     redirecionado para o "nada" e depois restaurá-lo:
+       devnull = os.open(os.devnull, os.O_WRONLY)
+       saved_stderr = os.dup(2)
+       os.dup2(devnull, 2)
+       try:
+           import eli5
+           from eli5.sklearn import PermutationImportance
+       finally:
+           os.dup2(saved_stderr, 2)
+           os.close(devnull)
+           os.close(saved_stderr)
+     Precisa de Restart & Run All, e de novo em cada notebook.
+
+2. Questão que depende de um gráfico (Lição 3, Q3)
+   - O gráfico só aparecia no notebook. Usei um print do gráfico para ler os valores. O
+     ponto pedido (-74) ficava fora do eixo; a leitura foi pela borda.
+
+3. Respostas baseadas em gráficos não vistos (Lição 5, Q1 e Q3)
+   - Respondidas pelo que se lembrava do exercício e conferidas no gráfico.
+
+4. Mudanças de versão
+   - O curso trocou o pdpbox pelo PartialDependenceDisplay do scikit-learn.
+   - O formato dos SHAP values muda entre versões do shap (lista por classe
+     ou array). A função da Step 5 foi escrita para funcionar nos dois casos.
+
+5. Erros nos enunciados e soluções
+   - "num_inpatient" no enunciado, quando a coluna é number_inpatient.
+   - Possível erro de digitação na solução oficial da Q5 da Lição 5.
+
+6. Na competição House Prices (depois do curso)
+   - Comparação em réguas diferentes: na primeira rodada, a base e o
+     experimento foram avaliados em conjuntos diferentes de casas. O erro foi
+     percebido, corrigido e a comparação foi refeita.
+   - Score repetido (0.12039): o primeiro envio da V4 foi, ao que tudo
+     indica, o arquivo da V3. Solução: arquivos com nomes diferentes.
+   - Salvamento lento: o Save & Run All roda todos os experimentos. Solução:
+     um notebook só de envio, com uma célula autocontida.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+PERMUTATION IMPORTANCE (eli5)
+- perm = PermutationImportance(modelo, random_state=1).fit(val_X, val_y)
+- eli5.show_weights(perm, feature_names=val_X.columns.tolist())
+- Sempre com dados de validação. O peso é quanto o erro piora ao embaralhar a
+  coluna; o "±" é a variação entre embaralhamentos. Peso perto de 0 (ou
+  negativo) = o modelo não usa a feature.
+
+PARTIAL DEPENDENCE PLOTS (scikit-learn)
+- from sklearn.inspection import PartialDependenceDisplay
+- PartialDependenceDisplay.from_estimator(modelo, val_X, ['feature'])
+- 2D: from_estimator(modelo, val_X, [('feat_a', 'feat_b')], ax=ax)
+- grid_resolution controla quantos pontos são calculados.
+- Num classificador, o eixo y é a probabilidade prevista.
+
+SHAP (shap)
+- explainer = shap.TreeExplainer(modelo)
+- shap_values = explainer.shap_values(dados)
+- Classificador: usar a classe 1 (shap_values[1] ou shap_values[..., 1],
+  conforme a versão) e explainer.expected_value[1].
+- shap.initjs(); shap.force_plot(expected_value, valores, linha): explica
+  uma previsão.
+- shap.summary_plot(shap_values[1], val_X): visão geral (um ponto por
+  paciente; cor = valor da feature; posição = efeito).
+- shap.dependence_plot('feature', shap_values[1], val_X): efeito de uma
+  feature em função do seu valor, colorido pela feature que mais interage.
+- Previsão = valor base (média) + soma dos SHAP values.
+
+PANDAS / NUMPY
+- pd.concat([train_X, train_y], axis=1) para juntar features e alvo.
+- groupby(...).mean() de um alvo 0/1 = taxa por grupo.
+- (X1 < -1) vira 0 ou 1 numa conta: liga um termo só numa faixa.
+
+AMBIENTE KAGGLE
+- Logs do C++ (TensorFlow) não somem com warnings; ver Parte 2, item 1.
+- Cada lição é um notebook novo: imports e correções precisam ser repetidos.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Nos cursos de ML, você treinava modelos e olhava só o score. Neste curso, você
+aprendeu a perguntar ao modelo "por que você previu isso?". Com dados de táxi
+de Nova York e de readmissão hospitalar, você descobriu quais variáveis o
+modelo usa, como cada uma muda a previsão e por que um paciente específico
+recebeu um risco alto ou baixo.
+
+---------------------------------------------------------------------
+AS TRÊS FERRAMENTAS, COM ANALOGIAS
+---------------------------------------------------------------------
+1) PERMUTATION IMPORTANCE: "o que acontece se eu bagunçar esta coluna?"
+   É como tirar uma peça de um motor e ver o quanto ele piora. Embaralhe os
+   valores de uma coluna; se o erro do modelo dispara, a coluna é
+   importante. No táxi, embaralhar o número de passageiros não mudou nada:
+   o modelo não usava.
+   -> Responde: QUANTO o modelo depende de cada feature.
+
+2) PARTIAL DEPENDENCE PLOT (PDP): "e se só esta variável mudasse?"
+   É como girar um único botão de volume e ouvir o resultado, deixando o
+   resto igual. No hospital, mais internações anteriores = risco previsto
+   maior.
+   -> Responde: COMO a previsão muda, em média, com a feature.
+
+3) SHAP VALUES: "quem empurrou esta previsão para cima ou para baixo?"
+   Pense num cabo de guerra: começa na média do modelo, e cada feature puxa
+   para um lado (vermelho sobe o risco, azul desce). O resultado final é a
+   previsão daquele paciente.
+   -> Responde: POR QUE esta previsão específica saiu assim.
+   Juntando os SHAP de muitos pacientes, vêm o summary plot (visão geral) e
+   o dependence plot (efeito de uma feature e suas interações).
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Importância não diz direção. A latitude pesar mais não quer dizer que
+  andar para o norte é mais caro.
+- PDP plano não quer dizer feature inútil: efeitos opostos podem se cancelar
+  na média (y = X1 * X2).
+- PDP inclinado não garante importância alta: a feature pode quase nunca
+  variar.
+- A escala da feature não muda a importância num modelo de árvore.
+- Uma feature "substituta" engana: as coordenadas pareciam importantes porque
+  representavam a distância. Ao criar a distância, o efeito delas encolheu.
+- Amplitude grande no SHAP pode vir de poucos casos extremos.
+- Pontos vermelhos e azuis misturados no SHAP = interação com outra feature.
+- Classificador: escolha a classe 1 no SHAP.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Mostrei que o modelo do táxi ignora o número de passageiros e depende da
+  distância da corrida.
+- Li num gráfico 2D que embarcar mais perto do destino economizaria cerca de
+  US$ 7.
+- Criei dados artificiais para "enganar" o PDP (y = X1 * X2).
+- Montei, para médicos, uma visão geral do modelo e uma função que explica o
+  risco de readmissão de cada paciente.
+- Descobri que o efeito do número de medicamentos sobe até uns 20 e depois
+  cai, algo para levar aos especialistas.
+- Voltei à competição House Prices: o diagnóstico com permutation importance
+  e SHAP me levou aos outliers de área, e o score caiu de 0.12039 para
+  0.11940, meu primeiro abaixo de 0,12.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Permutation importance = QUANTO importa (embaralhar e medir o erro).
+2. PDP = COMO a previsão muda com a feature, em média.
+3. SHAP = POR QUE uma previsão específica saiu assim.
+4. Sempre calcule nos dados de validação.
+5. Médias escondem coisas: interações e casos raros mudam a leitura.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Feito: a volta à House Prices (0.12039 -> 0.11940).
+- Próximo curso: Time Series, que já inclui a competição Store Sales.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

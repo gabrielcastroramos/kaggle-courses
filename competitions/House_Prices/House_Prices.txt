@@ -1,0 +1,355 @@
+=====================================================================
+COMPETIÇÃO "HOUSE PRICES - ADVANCED REGRESSION TECHNIQUES" (KAGGLE)
+=====================================================================
+
+Data: 27/11/2026 (retorno em 29 e 30/11/2026, depois do curso 10)
+Tipo: Getting Started (competição oficial de treinamento, contínua e com
+ranking móvel)
+Link: https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques
+Notebook: Getting Started with House Prices
+Ponto de partida: fim do curso 06, Feature Engineering, aplicando também o
+curso 05, Intermediate Machine Learning. Retorno: fim do curso 10, Machine
+Learning Explainability (permutation importance e SHAP como diagnóstico).
+
+Atenção: não é a "Housing Prices Competition for Kaggle Learn Users", usada
+nos cursos 03 e 05.
+
+
+---------------------------------------------------------------------
+O DESAFIO
+---------------------------------------------------------------------
+Prever o preço de venda de casas.
+- Alvo: SalePrice. É um problema de regressão.
+- Métrica: RMSE entre o logaritmo do preço previsto e o logaritmo do preço
+  real (confirmada em Overview -> Evaluation em 30/11/2026). Com o log, errar
+  em casas caras e baratas pesa igual. Quanto MENOR, melhor.
+- Os scores não se comparam com os da outra competição de casas, que usa um
+  erro na escala de dólares.
+
+
+---------------------------------------------------------------------
+OS DADOS
+---------------------------------------------------------------------
+Arquivos em
+/kaggle/input/competitions/house-prices-advanced-regression-techniques/:
+train.csv, test.csv, sample_submission.csv e data_description.txt.
+
+
+---------------------------------------------------------------------
+AS TRÊS VERSÕES
+---------------------------------------------------------------------
+Em todas, o alvo foi transformado em logaritmo, e treino e teste foram
+codificados juntos com one-hot (get_dummies).
+
+VERSION 1 - primeiro modelo
+  - XGBoost com n_estimators=1000 e learning_rate=0.05.
+  - Validação cruzada (5 divisões): 0,13346. Public Score: 0.13739.
+
+VERSION 2 - ajuste e features
+  - XGBoost com n_estimators=3000, learning_rate=0.01, max_depth=3,
+    subsample=0.7 e colsample_bytree=0.7.
+  - Features novas: TotalSF, TotalBath, HouseAge, LivLotRatio e
+    TotalOutsideSF.
+  - Testes na validação cruzada:
+        Base                  0,13346
+        Features              0,13395
+        Ajustado              0,11922
+        Ajustado + features   0,11788   (escolhido)
+  - Public Score: 0.12512.
+
+VERSION 3 - combinação de modelos
+  - Média, na escala do logaritmo, entre o XGBoost da V2 e um Lasso.
+  - Preparo do Lasso: logaritmo nas colunas assimétricas, mediana nos vazios e
+    RobustScaler.
+  - Validação cruzada (cross_val_predict):
+        XGBoost   0,11833
+        Lasso     0,12317
+        Blend     0,11610
+  - Public Score: 0.12039.
+
+
+---------------------------------------------------------------------
+RETORNO APÓS O CURSO 10 - VERSÕES V4 E V4b (29 e 30/11/2026)
+---------------------------------------------------------------------
+Objetivo: usar permutation importance e SHAP para achar melhorias na V3.
+
+1) Diagnóstico do XGBoost da V3 (divisão 75/25, random_state=1)
+   - Permutation importance (scikit-learn, RMSE no log, 5 repetições).
+     Topo: TotalSF 0,1006 | OverallQual 0,0548 | OverallCond 0,0117 |
+     YearRemodAdd 0,0076 | TotalBath 0,0073 | LotArea 0,0072 |
+     GrLivArea 0,0068. 163 de 292 features com importância <= 0 (quase
+     todas colunas one-hot raras).
+   - SHAP (média do valor absoluto): TotalSF 0,1067 | OverallQual 0,0845 |
+     YearRemodAdd 0,0256 | TotalBath 0,0228 | GrLivArea 0,0210.
+   - Leitura: o modelo depende muito da área. A TotalSF, criada na V2, é a
+     feature mais importante.
+
+2) Outliers de área
+   - Casas do treino com GrLivArea > 4000:
+       524   4676 pés²   US$ 184.750   Partial
+       692   4316 pés²   US$ 755.000   Normal
+       1183  4476 pés²   US$ 745.000   Abnorml
+       1299  5642 pés²   US$ 160.000   Partial
+   - Outliers escolhidos: 524 e 1299 (enormes, baratas e vendidas ainda em
+     construção). A ideia veio do conhecimento da comunidade da
+     competição e foi confirmada nos dados.
+
+3) Validação cruzada (KFold 5, shuffle, random_state=0). Treino com ou sem
+   os outliers; avaliação nas 1.458 casas normais (sem 524 e 1299):
+       Modelo     Base (V3)   Sem outliers no treino
+       XGBoost     0,11458        0,11432
+       Lasso       0,11525        0,11206
+       Blend       0,11064        0,10943
+   Avaliando em todas as casas, o blend piorava (0,11941 -> 0,12190),
+   porque o modelo sem os outliers erra mais justamente neles.
+
+4) A casa 2550 do teste
+   - É a única do teste com mais de 4.000 pés²: Edwards, Partial, 5.095
+     pés² e 5.095 de porão. Mesmo perfil das casas removidas.
+   - Previsões: V3 = US$ 409.434; V4 = US$ 725.699.
+   - Diferença entre as previsões da V4 e da V3 (log): máxima 0,572 (nessa
+     casa), média 0,0094.
+
+5) Envios (notebook novo, só de envio, com uma única célula)
+   - V4: treino sem 524 e 1299 ............................. 0.12292
+   - V4b: V4 em tudo, mas a previsão da V3 nas casas do teste
+     com GrLivArea > 4000 e SaleCondition = Partial (só a 2550) ... 0.11940
+   - Conclusão: a V4 e a V4b só diferem na casa 2550, então ela está na
+     parte pública do teste, e prever um preço alto para ela custou caro.
+     Tirar os outliers do treino ajuda nas casas normais, mas as casas do
+     mesmo tipo no teste precisam de tratamento à parte.
+   - Ressalva: a regra da V4b foi feita para um caso só e conferida no
+     Public Score, que usa só parte do teste.
+
+
+---------------------------------------------------------------------
+NOTEBOOK DA LIÇÃO BÔNUS - FEATURE ENGINEERING FOR HOUSE PRICES
+---------------------------------------------------------------------
+Cópia (Copy and Edit) do notebook bônus do curso 06.
+- Version 1: salva com o notebook como veio (sem envio na lista).
+- Version 2: célula final alterada para treinar com y_train em vez da
+  variável y, que sobrava de células anteriores. Os valores são os mesmos; a
+  mudança só deixa o código mais seguro.
+- Arquivo enviado: my_submission.csv.
+- "Feature Engineering for House Prices - Version 2": PUBLIC SCORE 0.12861.
+
+O que o notebook faz: limpa os dados, codifica categorias ordenadas e não
+ordenadas, preenche vazios, remove features com informação mútua zero, cria
+features (razões, interações, contagens, medianas por bairro, inspiradas no
+PCA), aplica target encoding com várias divisões em MSSubClass e treina um
+XGBoost com parâmetros ajustados.
+
+Validação mostrada no texto do notebook (RMSLE; valores anotados antes do
+envio, sem confirmação de que saíram da minha execução):
+    base ............................... 0,14387
+    sem features de MI zero ............ 0,14415
+    com as features criadas ............ 0,13694
+    XGBoost ajustado ................... 0,12491
+  O texto do notebook fala em ganho ao remover features de MI zero, mas o
+  número mostrado piorou um pouco.
+
+
+---------------------------------------------------------------------
+COMPARAÇÃO
+---------------------------------------------------------------------
+    Versão   Validação cruzada   Public Score
+    V1            0,13346           0.13739
+    V2            0,11788           0.12512
+    V3            0,11610           0.12039
+    Bônus V2      0,12491           0.12861
+    V4            0,10943 *         0.12292
+    V4b              -              0.11940   (melhor)
+
+  (V1 a V3: notebook "Getting Started with House Prices". Bônus V2: notebook
+  da lição bônus. V4 e V4b: notebook novo, só de envio.)
+
+  A validação da V3 usa cross_val_predict, um cálculo um pouco diferente do
+  usado em V1 e V2.
+  * Validação da V4 avaliada só nas casas normais, em outra divisão; na mesma
+    régua, a V3 deu 0,11064. Não se compara com as linhas de cima.
+
+Melhor resultado: V4b, com 0.11940 (antes: VERSION 3, com 0.12039).
+- De V3 para V4b: queda de cerca de 0,001 (0,8%). Primeiro score abaixo de
+  0,12.
+- De V1 para V4b: queda de cerca de 0,018 (13,1%).
+- De V1 para V2: queda de cerca de 0,012 (8,9%).
+- De V2 para V3: queda de cerca de 0,005 (3,8%).
+- De V1 para V3: queda de cerca de 0,017 (12,4%).
+- O notebook bônus (0.12861) ficou cerca de 0,008 acima da V3 (6,8% pior) e
+  também acima da V2, mas abaixo da V1.
+
+
+---------------------------------------------------------------------
+DESAFIOS
+---------------------------------------------------------------------
+1. Nomes parecidos
+   - A mensagem final do curso citava "Housing Prices", que lembra a
+     competição já usada. A correta aqui é a "Advanced Regression
+     Techniques".
+
+2. Features novas não ajudaram sozinhas
+   - No modelo simples pioraram um pouco (0,13395 contra 0,13346); no modelo
+     ajustado ajudaram um pouco. Diferenças pequenas podem ser ruído.
+
+3. Validação mais otimista que a competição
+   - O Public Score ficou acima da validação em todos os envios. Escolher a
+     configuração olhando a própria validação pode explicar parte disso
+     (hipótese).
+
+4. Comparação errada na validação dos outliers (retorno)
+   - Na primeira rodada, a base foi avaliada em todas as casas e o
+     experimento só nas normais. O erro foi percebido, a função foi corrigida
+     e a base foi rodada de novo na mesma régua.
+
+5. Envio repetido da V3 (retorno)
+   - Sintoma: o primeiro envio da "V4" deu exatamente 0.12039.
+   - Causa provável: o arquivo enviado foi o da V3. Comparando as previsões,
+     a V4 era diferente (diferença média de 0,0094 no log).
+   - Solução: um notebook novo, com uma célula que gera os arquivos com
+     nomes diferentes (submission_v4.csv e submission_v4b.csv).
+
+6. Salvamento muito lento (retorno)
+   - Causa: o Save & Run All roda todos os experimentos (validações
+     cruzadas, permutation importance, SHAP).
+   - Solução: notebook só de envio, com 4 treinos. Alternativa para o
+     notebook de experimentos: um interruptor RUN_EXPERIMENTS = False no
+     topo e as células pesadas dentro de "if RUN_EXPERIMENTS:".
+
+7. NameError depois do salvamento (retorno)
+   - A sessão interativa reiniciou e as variáveis sumiram. Resolvido com a
+     célula única e autocontida.
+
+Não houve erros de execução nas versões V1 a V3.
+
+
+---------------------------------------------------------------------
+APRENDIZADOS
+---------------------------------------------------------------------
+- Ajustar o XGBoost (mais árvores, passos pequenos, árvores rasas e
+  amostragem) trouxe o maior ganho.
+- Testar uma mudança de cada vez mostra o que de fato ajuda.
+- Combinar modelos diferentes ajuda: o Lasso era o pior sozinho, mas melhorou
+  o conjunto, porque os erros dos dois se compensam em parte.
+- Modelos lineares pedem preparo (escala, vazios e assimetria) que o XGBoost
+  dispensa.
+- Quando a métrica é em logaritmo, treinar com o alvo em logaritmo e voltar
+  com np.exp no envio.
+- A validação cruzada indicou corretamente as melhoras entre as versões.
+- Um notebook mais elaborado em features não garante o melhor score: o mais
+  simples, com dois modelos combinados, venceu o notebook bônus.
+- Conferir no código quais variáveis cada célula usa (caso do y e y_train).
+- (Retorno) Permutation importance e SHAP mostram onde olhar: o modelo
+  dependia da área, e foi na área que estavam os outliers.
+- (Retorno) Outliers atrapalham mais o modelo linear (Lasso) do que o de
+  árvore (XGBoost).
+- (Retorno) Comparar sempre na mesma régua: mesmas casas na avaliação e
+  mesma divisão dos folds.
+- (Retorno) Olhar onde as previsões de duas versões mais diferem mostra o
+  risco antes do envio (caso da casa 2550).
+- (Retorno) Gerar arquivos com nomes diferentes evita enviar o arquivo
+  errado, e um notebook só de envio deixa o salvamento rápido.
+
+
+---------------------------------------------------------------------
+CÓDIGO PRINCIPAL (VERSION 3)
+---------------------------------------------------------------------
+Reúne os trechos usados no notebook, sem as comparações entre modelos.
+
+    import numpy as np
+    import pandas as pd
+    from xgboost import XGBRegressor
+    from sklearn.linear_model import Lasso
+    from sklearn.pipeline import make_pipeline
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import RobustScaler
+
+    path = '/kaggle/input/competitions/house-prices-advanced-regression-techniques/'
+    train = pd.read_csv(path + 'train.csv', index_col='Id')
+    test = pd.read_csv(path + 'test.csv', index_col='Id')
+
+    y = np.log(train.SalePrice)
+    all_X = pd.get_dummies(pd.concat([train.drop(columns='SalePrice'), test]))
+    X = all_X.loc[train.index]
+    test_X = all_X.loc[test.index]
+
+    def add_features(df):
+        df = df.copy()
+        df['TotalSF'] = df[['TotalBsmtSF', '1stFlrSF', '2ndFlrSF']].sum(axis=1)
+        df['TotalBath'] = (df.FullBath + df.BsmtFullBath.fillna(0)
+                           + 0.5 * (df.HalfBath + df.BsmtHalfBath.fillna(0)))
+        df['HouseAge'] = df.YrSold - df.YearBuilt
+        df['LivLotRatio'] = df.GrLivArea / df.LotArea
+        df['TotalOutsideSF'] = df[['WoodDeckSF', 'OpenPorchSF', 'EnclosedPorch',
+                                   '3SsnPorch', 'ScreenPorch']].sum(axis=1)
+        return df
+
+    X_fe = add_features(X)
+
+    num_cols = X_fe.select_dtypes(exclude='bool').columns
+    skewed = [col for col in num_cols if X_fe[col].skew() > 0.75]
+
+    def linear_data(df):
+        df = df.astype(float)
+        df[skewed] = np.log1p(df[skewed].clip(lower=0))
+        return df
+
+    X_lin = linear_data(X_fe)
+
+    tuned = XGBRegressor(n_estimators=3000, learning_rate=0.01, max_depth=3,
+                         subsample=0.7, colsample_bytree=0.7, random_state=0)
+    lasso = make_pipeline(SimpleImputer(strategy='median'), RobustScaler(),
+                          Lasso(alpha=0.0005, max_iter=50000))
+
+    tuned.fit(X_fe, y)
+    lasso.fit(X_lin, y)
+
+    test_fe = add_features(test_X)
+    test_lin = linear_data(test_fe)
+    log_preds = (tuned.predict(test_fe) + lasso.predict(test_lin)) / 2
+
+    output = pd.DataFrame({'Id': test_X.index,
+                           'SalePrice': np.exp(log_preds)})
+    output.to_csv('submission.csv', index=False)
+
+
+---------------------------------------------------------------------
+CÓDIGO DA V4b (MELHOR ENVIO)
+---------------------------------------------------------------------
+Mesma preparação e mesmos modelos da V3 (código acima, até test_lin); o que
+muda é o final:
+
+    tuned_v3 = clone(tuned).fit(X_fe, y)
+    lasso_v3 = clone(lasso).fit(X_lin, y)
+    log_preds_v3 = (tuned_v3.predict(test_fe) + lasso_v3.predict(test_lin)) / 2
+
+    outliers = train.index[(train.GrLivArea > 4000) & (train.SalePrice < 300000)]
+    tuned_v4 = clone(tuned).fit(X_fe.drop(outliers), y.drop(outliers))
+    lasso_v4 = clone(lasso).fit(X_lin.drop(outliers), y.drop(outliers))
+    log_preds_v4 = (tuned_v4.predict(test_fe) + lasso_v4.predict(test_lin)) / 2
+
+    partial_mansion = ((test.GrLivArea > 4000)
+                       & (test.SaleCondition == 'Partial')).loc[test_X.index].values
+    log_preds_v4b = np.where(partial_mansion, log_preds_v3, log_preds_v4)
+
+    pd.DataFrame({'Id': test_X.index, 'SalePrice': np.exp(log_preds_v4b)}
+                 ).to_csv('submission_v4b.csv', index=False)
+
+(Exige também: from sklearn.base import clone.)
+
+
+---------------------------------------------------------------------
+IDEIAS PARA UMA PRÓXIMA TENTATIVA
+---------------------------------------------------------------------
+- (Depois do retorno) Cortar as 163 features com importância <= 0,
+  testando antes na validação cruzada. Ganho esperado pequeno.
+- Combinar o preparo de dados e as features do notebook bônus com a média de
+  XGBoost e Lasso.
+- Testar o K-means e os componentes do PCA, que o notebook bônus deixa
+  comentados.
+- Analisar os outliers, como as vendas parciais. (Feito no retorno: V4b.)
+- Testar outros pesos na combinação e outros modelos (ex.: Ridge).
+- Meta: superar 0.11940.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

@@ -1,0 +1,286 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "FEATURE ENGINEERING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 27/11/2026
+Plataforma: Kaggle Learn
+Linguagem e bibliotecas: Python, pandas, scikit-learn, XGBoost, seaborn,
+category_encoders (MEstimateEncoder)
+
+Objetivo do processo:
+  aprender a criar e escolher features que melhorem um modelo.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições + bônus):
+  1. What Is Feature Engineering
+  2. Mutual Information
+  3. Creating Features
+  4. Clustering With K-Means
+  5. Principal Component Analysis
+  6. Target Encoding
+  Bônus: Feature Engineering for House Prices (não exigida para o
+  certificado; feita depois do notebook próprio da competição, ver "Depois do
+  curso")
+
+Dados: casas de Ames, Iowa. Métrica dos exercícios: RMSLE, um erro calculado
+sobre o logaritmo dos preços. Quanto MENOR, melhor.
+
+---------------------------------------------------------------------
+LIÇÃO 1 - WHAT IS FEATURE ENGINEERING
+---------------------------------------------------------------------
+- Sem exercícios.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - MUTUAL INFORMATION
+---------------------------------------------------------------------
+- YearBuilt é a que tem maior informação mútua entre as dos gráficos; MoSold
+  informa pouco.
+- Maiores MI scores:
+    OverallQual   0.581    GarageCars    0.381
+    Neighborhood  0.570    FirstFlrSF    0.369
+    GrLivArea     0.497    BsmtQual      0.365
+    YearBuilt     0.438    KitchenQual   0.326
+    GarageArea    0.415
+    TotalBsmtSF   0.390
+- Interação: BldgType interage com GrLivArea (linhas de tendência diferentes),
+  mas não com MoSold.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - CREATING FEATURES
+---------------------------------------------------------------------
+- Razões e somas: LivLotRatio, Spaciousness, TotalOutsideSF.
+- Interação: one-hot de BldgType multiplicado por GrLivArea.
+- Contagem: PorchTypes.
+- Divisão de texto: categoria geral a partir de MSSubClass.
+- Transformação por grupo: MedNhbdArea (mediana da área por bairro).
+- Score: original 0.14337 -> com as novas features 0.13954.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - CLUSTERING WITH K-MEANS
+---------------------------------------------------------------------
+- Reescalar ou não: latitude e longitude, não; área do lote e área
+  habitável, qualquer opção é razoável; portas e potência, sim.
+- K-means com 10 grupos sobre LotArea, TotalBsmtSF, FirstFlrSF, SecondFlrSF e
+  GrLivArea, com os dados padronizados.
+- Score com o rótulo do grupo: 0.14244.
+- Score com o rótulo e as distâncias aos centroides: 0.13822.
+
+---------------------------------------------------------------------
+LIÇÃO 5 - PRINCIPAL COMPONENT ANALYSIS
+---------------------------------------------------------------------
+- PCA sobre GarageArea, YearRemodAdd, TotalBsmtSF e GrLivArea.
+- PC1: componente de tamanho. PC3: contraste entre área habitável e porão.
+- Novas features: GrLivArea + TotalBsmtSF e YearRemodAdd * TotalBsmtSF.
+- Score: 0.13792 (meta do exercício: abaixo de 0.140).
+- Outliers: vendas parciais ("Partial") no bairro Edwards se destacam.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - TARGET ENCODING
+---------------------------------------------------------------------
+- Neighborhood escolhido para codificação, com MEstimateEncoder (m=5.0).
+- 20% dos dados reservados para ajustar o codificador.
+- Score: referência 0.1434 -> com a codificação 0.1398.
+- Demonstração de overfitting: uma feature sem significado (uma contagem),
+  codificada e usada nos mesmos dados, deu score 0.0375, falsamente quase
+  perfeito.
+
+---------------------------------------------------------------------
+DEPOIS DO CURSO - COMPETIÇÃO HOUSE PRICES
+---------------------------------------------------------------------
+Competição: House Prices - Advanced Regression Techniques (27/11/2026).
+
+    Versão   O que mudou                       Public Score
+    V1       XGBoost com alvo em logaritmo        0.13739
+    V2       XGBoost ajustado + 5 features        0.12512
+    V3       média de XGBoost e Lasso             0.12039
+    Bônus    notebook da lição bônus (V2)         0.12861
+
+Melhor resultado: 0.12039 (menor é melhor), cerca de 12,4% abaixo da V1.
+Na lição bônus, copiei o notebook, salvei a Version 1, ajustei a célula final
+(treino com y_train) e enviei a Version 2.
+Detalhes em Competitions/House_Prices/House_Prices.txt.
+
+---------------------------------------------------------------------
+RESUMO DOS SCORES DO CURSO (RMSLE, menor é melhor)
+---------------------------------------------------------------------
+    Teste                                       Score
+    Features originais                          0.14337
+    Lição 4, rótulo do grupo                    0.14244
+    Lição 6, target encoding                    0.1398
+    Lição 3, features criadas                   0.13954
+    Lição 4, grupo + distâncias                 0.13822
+    Lição 5, features inspiradas no PCA         0.13792
+
+    Observações: as técnicas não foram combinadas entre si. Na lição 6, o
+    modelo usou 80% dos dados, então a comparação com a referência não é
+    exata.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+Neste curso não relatei erros de execução. Os desafios foram de
+entendimento.
+
+1. Feature fraca sozinha, útil em combinação (Lições 2 e 3)
+   - BldgType tinha MI baixo, mas interage com a área habitável.
+   - Solução: criar features de interação.
+
+2. Escala das variáveis no agrupamento (Lição 4)
+   - Valores grandes pesam mais no K-means.
+   - Solução: padronizar quando as unidades ou grandezas não são comparáveis.
+
+3. Escolher features a partir do PCA (Lição 5)
+   - Solução: olhar os loadings e combinar as features que variam juntas ou em
+     contraste.
+
+4. Overfitting com target encoding (Lição 6)
+   - Sintoma: score quase perfeito com uma feature sem sentido.
+   - Causa: codificador e modelo ajustados nos mesmos dados.
+   - Solução: ajustar o codificador em uma parte separada.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+ESCOLHER FEATURES
+- Informação mútua mede quanto uma feature reduz a incerteza sobre o alvo,
+  em relações de qualquer formato.
+- Ela avalia uma feature por vez; interações precisam ser investigadas.
+
+CRIAR FEATURES
+- Razões, somas, contagens, divisão de textos, agregações por grupo
+  (groupby + transform) e interações com get_dummies + mul.
+
+K-MEANS
+- KMeans(n_clusters, n_init, random_state); fit_predict (grupo) e
+  fit_transform (distâncias aos centroides).
+
+PCA
+- Os loadings mostram como cada feature pesa em cada componente.
+- Componentes podem virar features ou inspirar novas.
+- Ajuda a encontrar outliers pela combinação de características.
+
+TARGET ENCODING
+- Troca categorias por valores calculados a partir do alvo.
+- A suavização (m) protege categorias raras.
+- Exige dados separados para ajustar o codificador.
+
+OUTLIERS
+- Só remover com justificativa ligada ao problema.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Antes você melhorava o modelo mexendo no algoritmo e no tratamento dos dados.
+Neste curso aprendeu a melhorar as PISTAS que o modelo recebe: descobrir
+quais importam, inventar novas, agrupar casas parecidas e transformar textos
+em números úteis, sem trapacear.
+
+---------------------------------------------------------------------
+AS IDEIAS DO CURSO
+---------------------------------------------------------------------
+
+1) FEATURE ENGINEERING: "preparar boas pistas".
+   O modelo só aprende com o que você entrega. Uma conta simples pode revelar
+   algo que ele não perceberia sozinho.
+
+2) INFORMAÇÃO MÚTUA: "o quanto essa pista ajuda?"
+   Saber o ano da casa diz algo sobre o preço; saber o mês da venda, quase
+   nada. Comece pelas pistas mais informativas.
+
+3) INTERAÇÃO: "depende".
+   Um metro quadrado a mais pode valer diferente em cada tipo de casa.
+       pd.get_dummies(df.BldgType).mul(df.GrLivArea, axis=0)
+
+4) CRIAR FEATURES: "contas que fazem sentido".
+       df.GrLivArea / df.LotArea                       # proporção
+       df[colunas].gt(0).sum(axis=1)                   # contagem
+       df.groupby('Neighborhood')['GrLivArea'].transform('median')
+
+5) K-MEANS: "separar em turmas de parecidos".
+   Cada casa ganha o número da sua turma, ou a distância até cada turma. As
+   distâncias ajudaram mais que o número.
+
+6) PCA: "enxergar como as coisas variam juntas".
+   Mostrou um eixo de tamanho e um contraste entre porão e área de cima.
+   Também ajuda a achar casas esquisitas.
+
+7) TARGET ENCODING: "dar uma nota a cada categoria".
+   Cada bairro vira um número ligado ao preço. Cuidado: se a nota for
+   calculada com as próprias casas do treino, o modelo cola na prova.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Pista fraca sozinha pode ser forte em dupla.
+- No agrupamento, a coluna com números maiores domina, se não padronizar.
+- Score bom demais é suspeito: a contagem sem sentido chegou a 0,0375.
+- Nunca ajuste o target encoding nos mesmos dados do modelo.
+- Não apague casas estranhas sem um bom motivo.
+- Ganhos pequenos podem ser ruído; compare com cuidado.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Ranqueei features pela informação mútua.
+- Criei razões, somas, contagens e comparações por bairro.
+- Agrupei casas com K-means.
+- Usei PCA para criar features e olhar outliers.
+- Codifiquei o bairro com base no preço.
+- Reduzi o erro de 0,14337 para 0,13792 no melhor teste (cerca de 3,8%).
+
+---------------------------------------------------------------------
+A COMPETIÇÃO QUE VEIO DEPOIS: HOUSE PRICES
+---------------------------------------------------------------------
+Com tudo fresco, você entrou na competição oficial de preços de casas e
+melhorou o resultado em três passos: um modelo inicial, depois um XGBoost mais
+bem ajustado com algumas features novas e, por fim, a média entre dois modelos
+diferentes. O erro caiu de 0,137 para 0,120.
+
+O que mais valeu: o ajuste do modelo deu o maior salto, e juntar dois modelos
+que erram de formas diferentes (como pedir a opinião de duas pessoas com
+experiências distintas) deu um ganho extra. As features novas, desta vez,
+ajudaram pouco.
+
+Depois, você rodou o notebook da lição bônus, que junta as técnicas do curso
+em um projeto completo. Ele chegou a 0,129: um bom resultado, mas atrás do seu
+notebook. Serve como modelo de organização (uma função para cada etapa), e
+mostra que mais técnicas não significam, sozinhas, uma nota melhor.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Boas features valem muito.
+2. Informação mútua indica por onde começar.
+3. Combine colunas pensando no significado.
+4. Teste cada ideia com o score.
+5. Proteja o alvo: nada que venha dele pode entrar escondido nas features.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Próximos cursos: Data Visualization e Time Series.
+- Se voltar à House Prices: juntar as features do notebook bônus com a
+  combinação de XGBoost e Lasso.
+- Intro to SQL fica para mais adiante.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

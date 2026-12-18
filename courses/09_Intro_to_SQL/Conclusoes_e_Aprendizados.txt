@@ -1,0 +1,280 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO SQL" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 28/11/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: SQL (dialeto do Google BigQuery), Python,
+biblioteca google-cloud-bigquery, pandas
+
+Objetivo do processo:
+  aprender a consultar bancos de dados com SQL.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições):
+  1. Getting Started With SQL and BigQuery
+  2. Select, From & Where
+  3. Group By, Having & Count
+  4. Order By
+  5. As & With
+  6. Joining Data
+
+Observação: em várias questões o registro tem só a saída, sem a mensagem do check().
+O curso foi concluído até a mensagem final ("Congratulations!").
+
+---------------------------------------------------------------------
+LIÇÃO 1 - GETTING STARTED WITH SQL AND BIGQUERY
+---------------------------------------------------------------------
+Dados: crimes de Chicago (bigquery-public-data.chicago_crime).
+- Q1: o dataset tem 1 tabela, "crime" (list_tables).
+- Q2: a tabela tem 22 colunas, 2 delas do tipo TIMESTAMP: date e updated_on
+  (lidas do schema).
+- Q3: para um mapa, as colunas são latitude e longitude.
+- Exploração livre: "location" junta latitude e longitude num texto;
+  x_coordinate e y_coordinate usam outro sistema de coordenadas (explicação
+  de memória; não conferi a saída).
+
+---------------------------------------------------------------------
+LIÇÃO 2 - SELECT, FROM & WHERE
+---------------------------------------------------------------------
+Dados: qualidade do ar no mundo (bigquery-public-data.openaq).
+- Q1: países que medem poluição em "ppm" (WHERE unit = 'ppm'). Check
+  confirmado. Os países vieram repetidos (AR, AR, ... CO); a dica do Kaggle
+  foi usar SELECT DISTINCT.
+- Q2: todas as colunas das linhas com value = 0 (SELECT * ... WHERE
+  value = 0). Vieram medições da Polônia (poluente "bc").
+- Curiosidade: nessa tabela, as colunas geográficas pareciam deslocadas
+  (latitude sempre 1.0, e a latitude real aparecendo em "longitude").
+
+---------------------------------------------------------------------
+LIÇÃO 3 - GROUP BY, HAVING & COUNT
+---------------------------------------------------------------------
+Dados: Hacker News (bigquery-public-data.hacker_news.full).
+- Q1: autores com mais de 10.000 posts, com a coluna NumPosts. Exemplos das
+  5 primeiras linhas: seanmcdirmid 22715, mc32 15217, wslh 14955,
+  samstave 10584, chii 10225.
+- Q2: comentários apagados (WHERE deleted = True): resultado 0. Parecia
+  estranho, mas o check deu "correct": a tabela atual não marca mais posts
+  apagados.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - ORDER BY
+---------------------------------------------------------------------
+Dados: educação no mundo (Banco Mundial, world_bank_intl_education).
+- Q1: gasto médio do governo em educação, em % do PIB, de 2010 a 2017,
+  do maior para o menor:
+    Cuba ..................... 12,84
+    Micronésia ............... 12,47
+    Ilhas Salomão ............ 10,00
+    Moldávia .................. 8,37
+    Namíbia ................... 8,35
+- Q2: indicadores com pelo menos 175 linhas em 2016. No topo: população
+  total e crescimento populacional (232 cada), usuários de internet (223).
+
+---------------------------------------------------------------------
+LIÇÃO 5 - AS & WITH
+---------------------------------------------------------------------
+Dados: corridas de táxi de Chicago (chicago_taxi_trips.taxi_trips).
+- Q1: a tabela se chama taxi_trips.
+- Q2: problemas de qualidade nas 5 primeiras linhas: corridas de 0 segundos
+  e 0 milhas que foram cobradas, horários arredondados em 15 minutos e
+  colunas de localização vazias.
+- Q3: corridas por ano. De 2013 a 2018, entre 19 e 39 milhões por ano (pico
+  em 2017, com 38,6 milhões); depois cai muito: 2020 com 472 mil e 2023 com
+  só 2.664. A queda é grande demais para ser só a pandemia: a cópia da
+  tabela parece incompleta nos anos recentes.
+- Q4: corridas por mês em 2016: de 2,36 milhões (janeiro) a 3,15 milhões
+  (junho).
+- Q5 (a mais difícil, com CTE): corridas e velocidade média por hora do dia,
+  de janeiro a março de 2016:
+    mais corridas ........ 18h (484.913)
+    mais lento ........... 17h (14,7 mph) e 8h (16,8 mph)
+    mais rápido .......... 5h (34,5 mph)
+  Conclusão: quanto mais movimento, mais devagar o trânsito.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - JOINING DATA
+---------------------------------------------------------------------
+Dados: Stack Overflow (bigquery-public-data.stackoverflow), 16 tabelas.
+- Q1: lista das tabelas (posts_questions, posts_answers, users etc.).
+- Q2: a ligação entre as tabelas: posts_answers.parent_id aponta para
+  posts_questions.id; as tags ficam nas perguntas.
+- Q3: perguntas com "bigquery" nas tags (WHERE tags LIKE '%bigquery%').
+- Q4: primeiro JOIN: as respostas dessas perguntas (INNER JOIN ... ON
+  q.id = a.parent_id). Limite de 270 GB, por causa da coluna body.
+- Q5: número de respostas sobre BigQuery por usuário (JOIN + GROUP BY).
+- Q6: como transformar a consulta numa função que encontra especialistas em
+  qualquer tema. A solução oficial tem um erro: a string da consulta não é
+  uma f-string, então '%{topic}%' procura o texto "{topic}" literalmente. O
+  jeito certo é usar parâmetros de consulta do BigQuery, que também evitam
+  SQL injection.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. Avisos (warnings) a cada notebook novo
+   - UserWarning "BigQuery Storage module not found": o módulo rápido não
+     está instalado no Kaggle; os dados vêm pelo caminho REST. Filtro pela
+     mensagem.
+   - RuntimeWarning do pandas ao exibir tabelas com vazios: filtro por
+     module="pandas.io.formats.format".
+   - FutureWarning vindo do corretor do Kaggle (learntools): filtro por
+     module="learntools".
+   - Como cada lição é um notebook novo, os filtros precisam ser rodados de
+     novo em cada uma.
+
+2. Resultado 0 nos comentários apagados (Lição 3)
+   - Sintoma: nenhum post com deleted = True.
+   - Causa: a versão atual da tabela não marca mais posts apagados.
+   - Solução: conferir; o check aceitou o 0.
+
+3. Dados do táxi incompletos nos anos recentes (Lição 5)
+   - Esperava-se uma queda pela pandemia, mas os números (2.664 corridas
+     em 2023) mostraram que a tabela está incompleta.
+
+4. Palavra reservada como nome de coluna (Lição 3)
+   - A coluna do autor se chama "by". Solução: usar crases, `by`.
+
+5. Apelido no WHERE (Lição 5)
+   - O WHERE roda antes do SELECT e não enxerga apelidos. Solução: repetir o
+     EXTRACT(...) no WHERE.
+
+6. Cota de dados escaneados
+   - Usamos maximum_bytes_billed em todas as consultas e só as colunas
+     necessárias. A coluna body (textos) exigiu limite de 270 GB.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+BIGQUERY COM PYTHON
+- client = bigquery.Client()
+- client.dataset("nome", project="bigquery-public-data") e get_dataset.
+- client.list_tables(dataset); client.get_table(...).schema
+  (field.name, field.field_type).
+- client.list_rows(table, max_results=5) para espiar quase sem custo.
+- QueryJobConfig(maximum_bytes_billed=10**10) como proteção da cota.
+- client.query(query, job_config=...).to_dataframe().
+
+SQL
+- SELECT, SELECT *, SELECT DISTINCT; FROM `projeto.dataset.tabela`.
+- WHERE com =, >, >=, <, <=, AND, LIKE '%texto%'.
+- COUNT(1), AVG(), SUM(); GROUP BY; HAVING.
+- ORDER BY ... DESC (o padrão é ASC).
+- AS para apelidos de colunas e de tabelas.
+- EXTRACT(YEAR / MONTH / HOUR FROM coluna_timestamp).
+- WITH nome AS (...): CTE, uma tabela temporária para organizar a consulta.
+- INNER JOIN ... ON a.chave = b.chave.
+- Ordem: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY.
+- WHERE filtra linhas antes de agrupar; HAVING filtra grupos depois.
+- Toda coluna do SELECT fora de agregação precisa estar no GROUP BY.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Até aqui os dados vinham em arquivos CSV. Neste curso eles estavam em bancos
+de dados enormes, no BigQuery do Google, e a forma de pedir os dados foi o
+SQL. Você fez perguntas a dados reais de crimes, poluição, educação, táxis e
+Stack Overflow, e o resultado sempre voltava como um DataFrame do pandas.
+
+---------------------------------------------------------------------
+SQL É UM PEDIDO NUM BALCÃO
+---------------------------------------------------------------------
+Pense numa consulta como um pedido escrito:
+
+    SELECT  o que eu quero ver           (as colunas)
+    FROM    de onde                      (a tabela)
+    WHERE   só as linhas que...          (o filtro)
+    GROUP BY junte por...                (os grupos)
+    HAVING  só os grupos que...          (o filtro dos grupos)
+    ORDER BY em que ordem                (a ordenação)
+
+Exemplo da Lição 3:
+
+    SELECT `by` AS author, COUNT(1) AS NumPosts
+    FROM `bigquery-public-data.hacker_news.full`
+    GROUP BY author
+    HAVING COUNT(1) > 10000
+
+Em português: "conte os posts de cada autor e me mostre só quem tem mais de
+10 mil".
+
+---------------------------------------------------------------------
+AS IDEIAS PRINCIPAIS
+---------------------------------------------------------------------
+1) WHERE x HAVING: o WHERE escolhe as linhas antes de contar; o HAVING
+   escolhe os grupos depois de contar.
+
+2) AS e WITH: dar nomes deixa tudo legível. O WITH cria uma "tabela de
+   rascunho" (CTE): primeiro filtro, depois calculo.
+
+3) JOIN: juntar duas tabelas por uma coluna em comum, como ligar cada
+   resposta à sua pergunta:
+       INNER JOIN posts_answers AS a ON q.id = a.parent_id
+
+4) LIKE: procurar um pedaço de texto. '%bigquery%' quer dizer "contém
+   bigquery em qualquer lugar".
+
+5) Cota: o BigQuery cobra pelo que lê. Escolha só as colunas necessárias e
+   use o maximum_bytes_billed como freio.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Nome de tabela entre crases: `projeto.dataset.tabela`.
+- Texto entre aspas ('ppm'); número e True sem aspas.
+- Coluna com nome reservado (como "by") também precisa de crases.
+- O WHERE não enxerga os apelidos criados no SELECT.
+- Com duas tabelas, diga de qual vem cada coluna (a.id, q.tags).
+- Resultado estranho (zero, queda enorme) pede conferência: pode ser o dado,
+  e não a consulta.
+- Uma consulta montada com texto do usuário precisa de parâmetros, nunca de
+  colagem de string.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Descobri que Cuba é o país que mais gastou em educação em % do PIB
+  (2010-2017), com 12,8%.
+- Mostrei que o táxi em Chicago anda mais devagar às 17h (14,7 mph) e mais
+  rápido às 5h (34,5 mph).
+- Encontrei os usuários do Hacker News com mais de 10 mil posts.
+- Fiz meu primeiro JOIN e listei quem mais responde sobre BigQuery no
+  Stack Overflow.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, nessa ordem.
+2. WHERE filtra linhas; HAVING filtra grupos.
+3. JOIN liga tabelas por uma coluna em comum.
+4. WITH organiza consultas complexas em etapas.
+5. No BigQuery, leia só as colunas que precisa.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Próximo curso sugerido: Machine Learning Explainability. O Advanced SQL,
+  continuação direta deste, ficou para o fim, por escolha minha.
+- Praticar com outros datasets públicos do BigQuery no Kaggle.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

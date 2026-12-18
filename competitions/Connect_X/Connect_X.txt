@@ -1,0 +1,89 @@
+CONNECT X
+=========
+
+Data: 01/12/2026
+Tipo: competição de simulação do Kaggle (agentes jogam entre si; não é Getting Started
+clássica, sem dataset de treino).
+Link: https://www.kaggle.com/competitions/connectx
+Notebooks: três notebooks de exercício do curso 14, cada um com uma Version 1 enviada:
+  - "Exercise: Play the Game" (Lição 1)
+  - "Exercise: One-Step Lookahead" (Lição 2)
+  - "Exercise: N-Step Lookahead" (Lição 3)
+Ponto de partida: curso 14 (Intro to Game AI and Reinforcement Learning). Cada lição
+termina com o envio de um agente (arquivo submission.py).
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Criar um agente que joga "4 em linha" (tabuleiro 6x7). O agente é uma função
+(obs, config) que devolve a coluna a jogar.
+Métrica: rating de habilidade que se ajusta a cada partida do agente contra outros
+agentes do ranking. Todos começam em 600. MAIOR é melhor. (Citado de memória e do
+que vimos nas submissões: começa em 600 e oscila bastante nas primeiras horas.)
+
+
+2. OS DADOS
+-----------
+Não há dataset: o ambiente (kaggle_environments, "connectx") gera as partidas.
+Cada agente recebe obs.board (lista de 42 posições; 0 = vazio, 1 e 2 = jogadores) e
+obs.mark (a marca do agente).
+
+
+3. VERSÕES E SCORES
+-------------------
+Scores lidos em 01/12/2026, poucas horas depois dos envios, ainda em ajuste:
+  - Lição 1, Version 1: regras (vence, bloqueia, evita jogada que deixa o oponente
+    vencer, prefere o centro). Score: 600.0 no início, 486.5, 456.8 e 534.9 na
+    última leitura.
+  - Lição 2, Version 1: heurística de uma jogada à frente (A=1e6, B=1, C=0.1,
+    D=-0.1, E=-100). Score: 600.0 no início, 553.3 e 429.2 na última leitura.
+    No check do exercício, venceu 84% das 50 partidas contra o agente do tutorial.
+  - Lição 3, Version 1: minimax com poda alfa-beta. Score: 600.0 no início e 630.8
+    na última leitura (o melhor dos três).
+O agente de aprendizado por reforço (PPO, Lição 4) NÃO foi enviado: perdeu muito
+para agentes de busca (0,12 de vitórias contra o negamax em 40 partidas).
+
+
+4. DESAFIOS
+-----------
+- O arquivo submission.py só guarda o código da função: o agente precisa ser
+  autocontido (imports e funções auxiliares dentro dele).
+- A célula de gravação usa o modo "a" (acrescentar): o arquivo antigo com o agente
+  aleatório padrão foi apagado com os.remove antes de gravar o agente novo.
+- O score oscila muito no começo (o agente da Lição 1 foi de 600 a 486.5, 456.8 e
+  534.9), e o da Lição 2, que ganhava 84% do agente do tutorial, ficou abaixo do da
+  Lição 1. Possíveis razões, não verificadas: poucas partidas jogadas, e o agente da
+  Lição 1 evita jogadas que deixam o oponente vencer, o que a heurística da Lição 2
+  não faz explicitamente.
+- Limite de tempo por jogada (cerca de 2 s, de memória): o minimax usa aprofundamento
+  iterativo com limite de 0,9 s.
+
+
+5. APRENDIZADOS
+---------------
+- Nos jogos pequenos e de regras conhecidas, busca com heurística (minimax) tende a
+  superar um agente de RL treinado por pouco tempo.
+- Aprofundamento iterativo com limite de tempo garante resposta dentro do prazo.
+- Vetorizar a heurística com numpy permite buscar mais fundo no mesmo tempo.
+- Scores de competições de simulação só valem depois de muitas partidas.
+
+
+6. CÓDIGO PRINCIPAL (resumo do agente da Lição 3)
+-------------------------------------------------
+def my_agent(obs, config):
+    # janelas de 4 casas pré-calculadas com numpy; heurística: 3 do agente (+1),
+    # 2 do agente (+0.1), 2 do oponente (-0.1), 3 do oponente (-100)
+    # minimax(board, depth, alpha, beta, maximizing): vitória = 1e7 + depth,
+    # derrota = -1e7 - depth; colunas em ordem do centro para as bordas
+    # aprofundamento iterativo: depth = 1, 2, 3... até 0.9 s; usa a melhor jogada da
+    # última profundidade completa
+    return int(best_col)
+
+
+7. IDEIAS PARA UMA PRÓXIMA TENTATIVA
+------------------------------------
+- Aumentar a profundidade (otimizar a busca: tabela de transposição, ordenação de
+  jogadas melhor, heurística mais rica).
+- Esperar o score estabilizar e comparar os três agentes de forma justa.
+- Treinar o agente de RL por muito mais tempo, com self-play, e comparar com o
+  minimax antes de enviar.

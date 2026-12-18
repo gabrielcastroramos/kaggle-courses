@@ -1,0 +1,110 @@
+NEW YORK CITY TAXI FARE PREDICTION
+==================================
+
+Data: 02/12/2026
+Tipo: competição Playground do Kaggle (2018, já encerrada). Envio feito como
+Late Submission: recebe score, mas não entra no leaderboard.
+Link: https://www.kaggle.com/competitions/new-york-city-taxi-fare-prediction
+Notebook: "NYC Taxi Fare - Baseline" (criado pela página da competição, CPU, sem
+acelerador). Arquivo enviado: submission_v1.csv, baixado do Output e enviado
+manualmente (sem Save & Run All).
+Ponto de partida: fim do curso 15 (Geospatial Analysis). A competição foi
+escolhida porque o preço da corrida depende quase só de coordenadas
+(distâncias, proximidade de aeroportos, filtro espacial), juntando o curso 15
+com o ML de regressão dos cursos 03 a 06.
+
+OBJETIVO DESTA PARTICIPAÇÃO: baseline com fins institucionais, com foco em
+velocidade.
+A ideia foi fazer uma baseline mínima, numa única célula que roda em poucos
+segundos, só para praticar o fluxo completo (dados -> features geográficas ->
+modelo -> envio). NÃO foi uma tentativa de chegar perto do topo do ranking.
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Prever o valor da corrida de táxi em Nova York (fare_amount, em dólares) a
+partir do local e horário de embarque, do local de desembarque e do número de
+passageiros.
+Métrica: RMSE (raiz do erro quadrático médio, em dólares). MENOR é melhor.
+
+
+2. OS DADOS
+-----------
+- train.csv: cerca de 55 milhões de corridas (key, fare_amount,
+  pickup_datetime, pickup/dropoff longitude e latitude, passenger_count).
+- test.csv: corridas sem fare_amount (envio com key e fare_amount).
+- Há ruído conhecido: coordenadas zeradas ou fora de NYC, tarifas negativas
+  ou absurdas e número de passageiros inválido.
+
+
+3. VERSÕES E SCORES
+-------------------
+- Version 1 (submission_v1.csv), baseline:
+  * amostra de 500 mil linhas do treino (nrows); 489.390 depois da limpeza;
+  * limpeza: tarifa entre 2,5 e 200; passageiros de 0 a 6; embarque e
+    desembarque dentro de uma "caixa" em volta de NYC (longitude -74,3 a
+    -72,9; latitude 40,5 a 41,8);
+  * features: distância haversine (km), ano, hora, dia da semana,
+    passageiros e as quatro coordenadas cruas;
+  * modelo: LightGBM (300 árvores, learning_rate 0,1, num_leaves 63), com 10%
+    da amostra separados para validação;
+  * previsões com mínimo de 2,5 (bandeirada).
+  * Tempo de execução: 7,6 s.
+  * RMSE de validação: 3,711. Score do envio: 3.34054 (RMSE; menor é melhor;
+    o Kaggle mostrou só este valor no envio atrasado).
+
+
+4. DESAFIOS
+-----------
+- Tamanho do treino (cerca de 55 milhões de linhas): resolvido lendo uma
+  amostra com nrows.
+- Ruído geográfico (pontos no mar ou com coordenadas zeradas): filtro por
+  caixa de coordenadas.
+- Envio sem commit: o CSV foi baixado do painel Output (/kaggle/working) e
+  enviado pelo botão Late Submission, o que evitou o Save & Run All.
+
+
+5. APRENDIZADOS
+---------------
+- A distância haversine (sobre a esfera, a partir de latitude/longitude) é a
+  feature principal: a tarifa depende sobretudo da distância.
+- Coordenadas cruas como features deixam as árvores aprenderem "regiões
+  caras" (aeroportos, Manhattan) sem regra manual.
+- Filtro espacial simples (caixa de coordenadas) limpa boa parte do ruído.
+- Com 1% dos dados e 9 features, uma baseline já chega a cerca de 3,3 de RMSE.
+- O score do envio (3,34) ficou melhor que a validação (3,71). A validação
+  inclui as tarifas extremas do treino, e o teste parece ter menos corridas
+  atípicas (hipótese, não verificada).
+
+
+6. CÓDIGO PRINCIPAL (resumo)
+----------------------------
+train = pd.read_csv(".../train.csv", nrows=500_000)
+train = train[fare entre 2.5 e 200, passageiros 0-6, coordenadas na caixa de NYC]
+distance_km = haversine(pickup_lat, pickup_lon, dropoff_lat, dropoff_lon)
+features = [distance_km, year, hour, weekday, passenger_count, 4 coordenadas]
+model = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.1, num_leaves=63)
+submission["fare_amount"] = clip(model.predict(test[features]), 2.5)
+submission.to_csv("submission_v1.csv")
+
+
+7. NUM CENÁRIO REAL (abordagem para resultados melhores)
+--------------------------------------------------------
+Não há retorno planejado a esta competição. Para registro, num cenário real,
+voltado a um resultado competitivo, o caminho seria:
+- Mais dados: usar muitos milhões de linhas (leitura em blocos, tipos
+  numéricos menores, float32), e não só 500 mil.
+- Features geográficas mais ricas: distância de embarque e desembarque até
+  JFK, LaGuardia, Newark e o centro de Manhattan (corridas de aeroporto têm
+  tarifa fixa), direção da corrida (bearing), distância Manhattan (soma das
+  diferenças de latitude e longitude), agrupamento de regiões (clusters de
+  coordenadas).
+- Features de tempo: mês, feriados, hora de pico, e a mudança de tarifa ao
+  longo dos anos.
+- Limpeza guiada pelo teste: restringir o treino à mesma área e ao mesmo
+  intervalo do conjunto de teste.
+- Modelo: validação cruzada com early stopping, ajuste de hiperparâmetros
+  (taxa de aprendizado menor e mais árvores) e ensemble (LightGBM, XGBoost,
+  CatBoost).
+- Rodar em notebook de envio com Save & Run All e arquivos com nome por
+  versão.

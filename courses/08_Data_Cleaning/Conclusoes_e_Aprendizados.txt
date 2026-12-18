@@ -1,0 +1,245 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "DATA CLEANING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 28/11/2026
+Plataforma: Kaggle Learn
+Linguagem e bibliotecas: Python, pandas, numpy, scipy, mlxtend, seaborn,
+scikit-learn, charset_normalizer, fuzzywuzzy
+
+Objetivo do processo:
+  aprender a limpar dados reais e bagunçados.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (5 lições):
+  1. Handling Missing Values
+  2. Scaling and Normalization
+  3. Parsing Dates
+  4. Character Encodings
+  5. Inconsistent Data Entry
+
+---------------------------------------------------------------------
+LIÇÃO 1 - HANDLING MISSING VALUES
+---------------------------------------------------------------------
+Dados: licenças de construção de São Francisco (198900 linhas, 43 colunas).
+- Q1: head() e confirmação de que há valores ausentes.
+- Q2: porcentagem de valores ausentes (não anotei o valor).
+- Q3: "Street Number Suffix" vazio provavelmente não existe; "Zipcode" vazio
+  não foi registrado.
+- Q4: apagar linhas com vazios deixa 0 linhas.
+- Q5: apagar colunas com vazios remove 31 e deixa 12.
+- Q6: preencher com o valor seguinte, bfill(), e o restante com 0.
+
+Prática opcional (feita): recuperar CEPs ausentes.
+  CEPs ausentes ............................ 1716
+  Desses, com localização .................... 16
+  KNN pela localização, acurácia ......... 0,9988
+  CEP mais comum do quarteirão:
+    cobertura 0,9990, acurácia 0,9960, preenchíveis 1685
+  Resultado: 1687 estimados (1685 pelo quarteirão e 2 pelo KNN); 29 seguem
+  ausentes. Criada a coluna "Zipcode Estimated", em uma cópia dos dados.
+  As acurácias podem ser otimistas, por causa de endereços repetidos.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - SCALING AND NORMALIZATION
+---------------------------------------------------------------------
+Dados: campanhas do Kickstarter.
+- Q1: escalonar a coluna goal de 0 a 1 com minmax_scaling.
+- Q2: normalizar a coluna pledged com Box-Cox (só valores positivos); o
+  resultado ficou muito parecido com o de usd_pledged_real.
+
+Prática opcional (feita) com NYC Property Sales (28423 linhas):
+    Variável             Assimetria antes   Depois   Técnica
+    SALE PRICE                 87,44         -0,17   Box-Cox
+    LAND SQUARE FEET           76,56         -0,19   Box-Cox
+    GROSS SQUARE FEET          59,77         -0,22   Box-Cox
+    YEAR BUILT                  0,80          0,80   escala de 0 a 1
+
+---------------------------------------------------------------------
+LIÇÃO 3 - PARSING DATES
+---------------------------------------------------------------------
+Dados: terremotos de 1965 a 2016.
+- Q1: a coluna Date tinha datas, mas do tipo object (texto).
+- Q2: três linhas em outro formato (3378, 7512 e 20650), contra 23409 no
+  padrão; corrigidas e convertidas com format="%m/%d/%Y".
+- Q3: dia do mês com .dt.day.
+- Q4: histograma dos dias quase uniforme; o dia 31 com cerca de metade.
+
+Desafio bônus (feito): vulcões. Anos "BCE" viraram números negativos; 637
+vulcões sem data conhecida; última erupção mais antiga em -10450 e mais
+recente em 2016.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - CHARACTER ENCODINGS
+---------------------------------------------------------------------
+- Q1: converter bytes de big5-tw para utf-8 (decode e encode).
+- Q2: ler PoliceKillingsUS.csv com Windows-1252. O charset_normalizer sugeriu
+  windows-1250 (confiança 1.0); as duas leituras ficaram idênticas.
+- Q3: salvar em UTF-8 com to_csv.
+
+Prática opcional (feita): 7 arquivos em codificações diferentes detectados e
+convertidos para UTF-8 (latin_1, utf-8, windows-1251, UTF-8-SIG e Big5),
+batendo com o nome dos arquivos.
+
+---------------------------------------------------------------------
+LIÇÃO 5 - INCONSISTENT DATA ENTRY
+---------------------------------------------------------------------
+Dados: professores de universidades do Paquistão.
+- Preparação: país em minúsculas, sem espaços, e variações de "south korea"
+  unificadas por similaridade de texto (fuzzywuzzy).
+- Q1: a coluna "Graduated from" tinha 350 valores únicos, com espaços nas
+  pontas, caracteres \xa0, vírgulas sobrando, erros de digitação, diferenças
+  de maiúsculas e "&" no lugar de "and".
+- Q2: .str.strip() reduziu para 344 valores únicos.
+- Q3: "usofa" substituído por "usa". Restaram casos como "urbana",
+  "scotland"/"uk", "netherland" e "hongkong", fora do exercício.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. Avisos (warnings) em várias lições
+   - DtypeWarning (colunas com tipos misturados): low_memory=False.
+   - RuntimeWarning ao exibir tabelas com vazios: filtro pela mensagem
+     "invalid value encountered".
+   - FutureWarning do float() em uma Series: usar .iloc[0].
+   - FutureWarning do seaborn: filtro por module="seaborn".
+   - UserWarning do fuzzywuzzy (versão lenta): filtro antes do import.
+
+2. Método preciso, mas pouco aplicável (Lição 1)
+   - O KNN acertava 99,88%, mas só 16 CEPs ausentes tinham localização.
+   - Solução: usar o quarteirão, que cobriu 1685 casos.
+
+3. FileNotFoundError na prática com NYC (Lição 2)
+   - Cada notebook precisa anexar o dataset. Resolvido por mim.
+
+4. Datas em formatos diferentes (Lição 3)
+   - Solução: localizar pelo tamanho do texto e corrigir antes de converter.
+
+5. Datas antigas demais (Bônus da Lição 3)
+   - to_datetime não cobre datas tão antigas; usamos números.
+
+6. Detector de codificação diferente da sugestão (Lição 4)
+   - Solução: comparar as duas leituras; não havia diferença.
+
+7. Prévias embaralhadas (prática da Lição 4)
+   - Causa: o código não tratava o "\r" das quebras de linha do
+     Windows.
+   - Solução: " ".join(texto.split()). Os arquivos não foram afetados.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+VALORES AUSENTES
+- isnull().sum(), dropna(axis=0 ou 1), bfill(), fillna().
+- Distinguir "não existe" de "não foi registrado".
+- Estimar por grupos (groupby + mode) ou por vizinhos (KNN) e marcar o que
+  foi estimado.
+
+ESCALA E NORMALIZAÇÃO
+- minmax_scaling muda a faixa; Box-Cox muda o formato.
+- skew() mede a assimetria. Em modelos, ajustar só no treino.
+
+DATAS
+- pd.to_datetime com format; .dt.day, .dt.month, .dt.year.
+- Um gráfico ajuda a validar a conversão.
+
+CODIFICAÇÕES
+- decode (bytes -> texto) e encode (texto -> bytes).
+- encoding no read_csv; charset_normalizer para estimar; salvar em UTF-8.
+
+TEXTOS INCONSISTENTES
+- str.lower(), str.strip(), unique(), replace(), similaridade com fuzzywuzzy.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Dados reais vêm sujos: com buracos, escalas malucas, datas em texto, letras
+embaralhadas e o mesmo nome escrito de várias formas. Neste curso você
+aprendeu a arrumar cada um desses problemas, e ainda foi além nas práticas
+opcionais.
+
+---------------------------------------------------------------------
+AS 5 FAXINAS
+---------------------------------------------------------------------
+1) BURACOS: "por que está vazio?"
+   Não existe? Não anotaram? A resposta muda a solução.
+       df.isnull().sum()
+       df.bfill().fillna(0)
+   Apagar tudo que tem vazio pode apagar o dataset inteiro.
+
+2) ESCALA E FORMATO: "régua diferente x formato diferente".
+   - Escalonar: coloca tudo entre 0 e 1, sem mudar o desenho.
+   - Normalizar: muda o desenho para parecer um sino.
+       minmax_scaling(df, columns=['coluna'])
+       stats.boxcox(valores_positivos)[0]
+
+3) DATAS: "texto que parece data não é data".
+       df['data'] = pd.to_datetime(df['Date'], format='%m/%d/%Y')
+       df['data'].dt.day
+
+4) LETRAS ESTRANHAS: "o idioma dos bytes".
+       pd.read_csv('arquivo.csv', encoding='Windows-1252')
+       df.to_csv('arquivo_utf8.csv')    # já salva em UTF-8
+
+5) MESMA COISA, NOMES DIFERENTES:
+       df['pais'] = df['pais'].str.lower().str.strip()
+       df['pais'] = df['pais'].replace('usofa', 'usa')
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Há espaços invisíveis (\xa0) que parecem espaço comum.
+- Ler sem erro não significa ler certo: confira os acentos.
+- Procure formatos diferentes escondidos nas datas.
+- Teste um método de preenchimento em valores conhecidos antes de usar.
+- Um método muito preciso pode servir para quase nenhum caso.
+- Marque o que foi estimado e preserve os dados originais.
+- Warning não é erro, mas vale entender o recado.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Recuperei 1687 CEPs que estavam em branco.
+- Transformei dados muito tortos de imóveis de Nova York em distribuições
+  simétricas.
+- Consertei datas de terremotos e converti anos de erupções de vulcões.
+- Converti 7 arquivos de várias codificações para UTF-8.
+- Padronizei nomes de países e universidades.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Olhe os dados antes de mexer.
+2. Entenda por que há vazios.
+3. Datas e codificações precisam ser declaradas.
+4. Padronize textos: minúsculas e sem espaços.
+5. Confira o resultado de cada limpeza.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Escolher o próximo curso (sugestão: Intro to SQL).
+- Os notebooks com práticas opcionais são bons candidatos a ficar públicos no
+  perfil.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

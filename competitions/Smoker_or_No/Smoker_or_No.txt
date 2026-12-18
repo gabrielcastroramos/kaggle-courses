@@ -1,0 +1,232 @@
+SMOKER OR NOP (smoker-or-no)
+============================
+
+Data: 02/12/2026 (início, por volta das 17h) a 03/12/2026 (encerramento no início
+da manhã; horário exato não anotado). Resultado final registrado em 04/12/2026.
+RESULTADO: 1º LUGAR de 9 participantes (privado e público). Objetivo cumprido.
+Tipo: competição Community do Kaggle (criada por um usuário; não dá medalha).
+Link: https://www.kaggle.com/competitions/smoker-or-no
+Notebooks:
+- "Smoker Status from Bio-Signals: GBDT Ensemble" (notebook de trabalho, GPU T4 x2,
+  11 células). Salvo com Quick Save, versão "Full Pipeline - v1 to v7".
+- "Smoker Status - Reproducible Final Submission" (notebook de reprodução, uma
+  célula, parâmetros fixos no código). Commit "Final reproducible submission
+  (v6 + v7)" com Save & Run All, concluído sem erros em 5.197 s (cerca de 1h27;
+  o LightGBM em CPU levou 71 min). Reproduziu exatamente os OOF da sessão de
+  trabalho (ver seção 3).
+Envio: CSV baixado do Output e enviado manualmente (Submit Prediction).
+Ponto de partida: depois do curso 16 (Intro to AI Ethics), antes do curso 17.
+OBJETIVO: VENCER (1º lugar no leaderboard privado).
+
+Arquivos nesta pasta: os 5 CSVs enviados (v1, v3, v5, v6, v7) e o
+backup_smoker.zip (47 arquivos da pasta /kaggle/working: previsões OOF e de
+teste em .npy, parâmetros do Optuna em .json e todos os CSVs gerados).
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Prever se a pessoa fuma (smoking = 0/1) a partir de 22 medidas biológicas.
+Métrica: a página dizia F1, mas o sample_submission tinha score 0.50000. O 1º
+envio, com probabilidades, confirmou que é ROC AUC. MAIOR é melhor.
+Por que AUC e não F1: o melhor F1 possível no OOF era 0.778, e o líder tinha
+0.87239. Os 0.784 do 2º e do 3º lugares eram, provavelmente, AUC de previsões 0/1.
+O formato é idêntico ao da Playground Series S3E24 (159.256 linhas de treino, ids
+do teste começando em 159256).
+Regras: só os dados fornecidos (o dataset original da S3E24 NÃO foi usado),
+código próprio e reprodutível exigido dos vencedores, sem vazamento. O placar
+final é o privado (80% do teste); o público usa 20%. Em empate, vence quem enviou
+primeiro. Limite: 5 envios por dia (zera à meia-noite UTC, 21h em Brasília); 2
+envios selecionáveis para o placar final.
+Leaderboard público no início: líder 0.87239 (1 envio), rf_benchmark 0.84734,
+2º 0.78417, 3º 0.78363.
+
+
+2. OS DADOS
+-----------
+- train.csv: 159.256 linhas, 22 features + id + smoking. Sem valores faltando.
+  Taxa de fumantes: 43,74%.
+- test.csv: 106.171 linhas (ids 159256 a 265426).
+- Colunas: age, height(cm), weight(kg), waist(cm), eyesight(left/right),
+  hearing(left/right), systolic, relaxation, fasting blood sugar, Cholesterol,
+  triglyceride, HDL, LDL, hemoglobin, Urine protein, serum creatinine, AST, ALT,
+  Gtp, dental caries. Os nomes foram limpos (ex.: height_cm).
+
+
+3. VERSÕES E SCORES
+-------------------
+Validação: StratifiedKFold de 5 folds. O "OOF AUC" é a AUC das previsões fora do
+fold, em todo o treino. Foi o critério de decisão, e não o placar público.
+
+| Versão | O que foi | OOF AUC | Público | Privado |
+|---|---|---|---|---|
+| v1 | LightGBM, 22 colunas + 10 features criadas, seed 42 | 0.86988 | 0.87369 | 0.87185 |
+| v2 | XGBoost (0.87049) + CatBoost (0.86732) + blend | 0.87077 | não enviado | - |
+| v3 | XGBoost afinado (Optuna), lr 0.01, 3 seeds | 0.87299 | 0.87531 | 0.87370 |
+| v4 | LightGBM (0.87275) e CatBoost (0.87062) afinados + blend | 0.87314 | não enviado | - |
+| v5 | só as 22 colunas originais, Optuna de novo, 3 seeds; blend de Caruana | 0.87471 | 0.87703 | 0.87538 |
+| v6 | 5 seeds + rede neural; blend 0.50 XGB + 0.45 LGBM + 0.05 NN | 0.87489 | 0.87710 | 0.87545 |
+| v7 | só árvores: 0.50 XGB + 0.50 LGBM, 5 seeds | 0.87488 | 0.87704 | 0.87540 |
+
+ENVIOS FINAIS SELECIONADOS: v6 (smoker_v6_grid_proba.csv) e v7
+(smoker_v7_trees_proba.csv). O v7 é a proteção caso a rede neural se comporte
+diferente no privado. Os dois são gerados pelo mesmo notebook de reprodução.
+
+Detalhes:
+- v1: 10 features criadas (IMC, cintura/altura, pressão de pulso, LDL/HDL,
+  triglicerídeos/HDL, AST/ALT, GTP/ALT, hemoglobina/altura, média da visão, soma da
+  audição). Folds entre 0.868 e 0.872.
+- Optuna do XGBoost (lr 0.05, 5 folds, pruning, 97 tentativas em 40 min):
+  0.86947 -> 0.87158.
+- Optuna do LightGBM: 0.86944 -> 0.87093. Optuna do CatBoost: 0.86574 -> 0.86922
+  (depth 4).
+- Teste de features (XGBoost afinado, 2 seeds):
+  raw (22) 0.87286 | base (32) 0.87154 | base+extra (42) 0.87064 |
+  base+count (54) 0.87187 | all (64) 0.87156.
+  As features criadas ATRAPALHAVAM (-0.0013). Contagens sobre as originais:
+  0.87275 (sem ganho).
+- Optuna nas 22 colunas originais (lr 0.05): XGBoost 0.87331, LightGBM 0.87318,
+  CatBoost 0.87059.
+- v5 final (lr 0.01, 3 seeds): XGBoost 0.87450, LightGBM 0.87449, CatBoost
+  0.87203 (fora do blend). Caruana: 0.45 xgb_v5 + 0.45 lgbm_v5 + 0.083 xgb_v3 +
+  0.017 lgbm_v4.
+- v6: rede neural (PyTorch, QuantileTransformer, MLP 256-128-64) com 0.86118
+  sozinha, mas correlação de 0.9555 com o XGBoost (entre as árvores: 0.990 a
+  0.997). Mais 2 seeds (11 e 99): XGBoost 0.87471, LightGBM 0.87470.
+
+Parâmetros finais (escritos no notebook de reprodução):
+- XGBoost: max_depth 7, min_child_weight 44.92, subsample 0.938,
+  colsample_bytree 0.222, reg_alpha 0.0046, reg_lambda 0.0010, gamma 0.0087,
+  max_bin 512, learning_rate 0.01, early stopping 500 (GPU).
+- LightGBM: num_leaves 33, max_depth 11, min_child_samples 215, subsample 0.879,
+  colsample_bytree 0.296, reg_alpha 0.186, reg_lambda 6.32, min_split_gain 0.813,
+  max_bin 511, learning_rate 0.01, early stopping 500 (CPU).
+- Seeds: [42, 7, 2024, 11, 99] (árvores); [42, 7, 2024] (rede neural). Cada
+  seed muda também a divisão dos folds.
+
+RESULTADO FINAL (em 04/12/2026):
+- Privado (80% do teste, o que vale): v6 0.87545 | v7 0.87540.
+  Posição final: 1º lugar de 9 participantes.
+- Público (20% do teste): v6 0.87710 | v7 0.87704. Também 1º de 9.
+- O v6 (com a rede neural) ficou à frente do v7 nos três números (OOF, público
+  e privado), por margens mínimas (0.00001 a 0.00006): a rede neural ajudou um
+  pouco e não atrapalhou.
+- O privado ficou entre o OOF e o público (OOF 0.87489 < privado 0.87545 <
+  público 0.87710). O público, com só 20% do teste, era o mais "otimista"; o
+  OOF, calculado em 159 mil linhas, foi a estimativa mais próxima do privado.
+- O líder do início tinha 0.87239 no público; o v6 terminou 0.0047 acima.
+- Privado de todos os envios (print da aba Submissions, 04/12/2026): v1
+  0.87185 -> v3 0.87370 (+0.0019) -> v5 0.87538 (+0.0017) -> v7 0.87540 ->
+  v6 0.87545. A ordem dos 5 envios é a mesma no OOF, no público e no privado.
+  Os maiores ganhos vieram do Optuna (v3) e de usar só as colunas originais
+  (v5); 5 seeds e a rede neural somaram só +0.00007 no privado.
+
+LOG DO COMMIT DE REPRODUÇÃO (saída real, Save & Run All):
+- Rede neural (3 seeds): OOF 0.86118 (seeds: 0.86079, 0.86092, 0.86064).
+- XGBoost (5 seeds): OOF 0.87471 (cada seed entre 0.87367 e 0.87392).
+- LightGBM (5 seeds): OOF 0.87470 (cada seed entre 0.87382 e 0.87410).
+- smoker_v6_grid_proba.csv: OOF 0.87489 | smoker_v7_trees_proba.csv: OOF
+  0.87488. Iguais aos da sessão de trabalho até a 5ª casa: reprodução
+  confirmada.
+- Uma seed sozinha: ~0.8738; média de 5 seeds: ~0.8747 (+0.0009), o mesmo
+  ganho visto na sessão de trabalho.
+- Os avisos no log (Debugger warning de frozen modules, SyntaxWarning do
+  mistune/nbconvert) são do próprio ambiente do Kaggle, na abertura e na
+  conversão do notebook para HTML; não vêm do código.
+
+
+4. DESAFIOS
+-----------
+- Métrica ambígua (F1 x AUC): resolvido enviando probabilidades no 1º envio e
+  lendo o score.
+- Modelos muito parecidos: blend quase não ganhava (correlação de 0.99+). A
+  rede neural trouxe um pouco de diversidade.
+- Features criadas pioravam o modelo: descoberto só no teste de features
+  sistemático, depois de horas de Optuna no conjunto errado.
+- Optuna com timeout: não reproduz o mesmo número de tentativas. Solução:
+  notebook de reprodução com os parâmetros escritos no código.
+- Backup em zip encheu o disco ("No space left on device" e "File size too
+  large"): o zip era gravado dentro da própria pasta compactada e incluía a si
+  mesmo. Erro de montagem. Correção: montar o zip em /tmp, só com .npy, .json e
+  .csv, e depois mover.
+- Limite de 12 h da sessão interativa do Kaggle: os arquivos de /kaggle/working
+  somem quando a sessão acaba. Por isso: backup baixado, Quick Save e
+  reprodução em commit.
+
+
+5. APRENDIZADOS
+---------------
+- Validar a métrica cedo: o leaderboard e o sample_submission revelam a
+  métrica real.
+- Escolher pela validação cruzada (OOF), não pelo público: o público oscilou,
+  mas acompanhou o OOF (v1 -> v3 -> v5: +0.0016 e +0.0017 nos dois).
+- Mais features nem sempre ajudam: em árvores, razões redundantes atrapalham,
+  sobretudo com colsample_bytree baixo.
+- Testar as features ANTES de afinar hiperparâmetros (os parâmetros dependem
+  do conjunto de features).
+- Optuna com taxa de aprendizado alta na busca e baixa no treino final; a 1ª
+  tentativa com os parâmetros atuais serve de referência; pruning economiza
+  tempo.
+- Média de seeds (com folds diferentes) dá cerca de +0.0008 com 3 seeds e mais
+  +0.0002 com 5: ganho de estabilidade, confiável no privado.
+- Blend por ranking para AUC (a AUC só depende da ordem). Caruana e grade de
+  pesos deram o mesmo resultado; ficou o mais simples.
+- Modelo fraco mas diferente (rede neural) ainda ajuda o blend; modelo fraco e
+  parecido (CatBoost) não.
+- Envio só para poder selecionar: o Kaggle só deixa marcar como final o que já
+  foi enviado.
+- Commit (Save & Run All) roda em segundo plano numa máquina separada: dá para
+  fechar a aba e desligar o PC. Rodar a célula no editor antes gastaria a cota
+  duas vezes.
+- Confirmado no fim: confiar no OOF deu certo. A ordem v7 < v6 se manteve no
+  privado, e o OOF ficou mais perto do privado do que o público.
+- Notebook de reprodução com parâmetros fixos e seeds fixas reproduziu os OOF
+  exatamente (mesmo com GPU no XGBoost).
+
+
+6. CÓDIGO PRINCIPAL (resumo do notebook de reprodução)
+------------------------------------------------------
+X = train[22 colunas originais]; y = train["smoking"]
+para cada seed em [42, 7, 2024, 11, 99]:
+    StratifiedKFold(5, shuffle=True, random_state=seed)
+    XGBClassifier(lr=0.01, parâmetros acima, device="cuda", early stopping 500)
+    LGBMClassifier(lr=0.01, parâmetros acima, early stopping 500)
+rede neural (seeds 42, 7, 2024): QuantileTransformer(normal) -> MLP 256-128-64,
+    AdamW + OneCycleLR, 30 épocas, melhor época pela AUC do fold
+média das previsões de teste dos folds e seeds; rank de cada modelo / n
+v6 = 0.50 rank(xgb) + 0.45 rank(lgbm) + 0.05 rank(nn)
+v7 = 0.50 rank(xgb) + 0.50 rank(lgbm)
+
+
+7. PENDÊNCIAS E IDEIAS
+----------------------
+Pendências:
+- [feito em 04/12/2026] Score privado e posição final anotados (1º de 9).
+- [feito em 04/12/2026] Log do commit conferido: OOF 0.87489 (v6) e 0.87488
+  (v7), idênticos aos da sessão de trabalho.
+- Pedido de código pelo organizador: nenhum informado até 04/12/2026. Conferir
+  as notificações do Kaggle, o e-mail e a aba Discussion da competição.
+- [feito em 04/12/2026] Notebook de reprodução tornado público:
+  https://www.kaggle.com/code/gabrielcastroramos/smoker-status-reproducible-final-submission
+  O de trabalho continua privado (pode ser publicado depois, com uma
+  introdução).
+- [feito em 04/12/2026] Tópico "🏆 1st Place Solution: Raw Features + Tuned
+  XGBoost/LightGBM + 5-Seed Averaging" publicado na aba Discussion, com o
+  link do notebook (tabela de scores, o que funcionou e o que não funcionou,
+  parâmetros finais):
+  https://www.kaggle.com/competitions/smoker-or-no/discussion/764966
+  Conferido pelo texto copiado da página publicada: tabelas, títulos, listas
+  e link do notebook renderizados corretamente.
+- [feito em 04/12/2026] Documentação completa: este registro e a menção à
+  competição no documento do curso 16.
+- Única pendência em aberto: se o organizador pedir o código, mandar o link
+  do notebook de reprodução (já público) ou do tópico.
+
+SITUAÇÃO: COMPETIÇÃO ENCERRADA E TOTALMENTE DOCUMENTADA (04/12/2026).
+1º lugar de 9, ROC AUC privado 0.87545. Solução publicada (notebook + tópico).
+
+Ideias para uma próxima tentativa:
+- Fazer o teste de features logo no início, antes do Optuna.
+- Optuna com n_trials fixo, além do timeout, para ser reprodutível.
+- Mais diversidade: rede neural afinada, modelos lineares com splines, árvores
+  com features diferentes em cada modelo.
+- Mais seeds (10) nos modelos principais.

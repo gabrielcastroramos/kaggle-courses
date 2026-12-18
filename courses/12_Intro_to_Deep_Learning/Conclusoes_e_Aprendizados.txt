@@ -1,0 +1,322 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO DEEP LEARNING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 30/11/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, TensorFlow 2.15 e Keras (Sequential,
+Functional API, Dense, Activation, Dropout, BatchNormalization, callbacks
+EarlyStopping e ReduceLROnPlateau, tf.data, TFRecord, tf.distribute),
+pandas, numpy, scikit-learn (StandardScaler, OneHotEncoder,
+make_column_transformer), matplotlib
+
+Objetivo do processo:
+  aprender a construir e treinar redes neurais para dados em tabela.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições + 1 bônus):
+  1. A Single Neuron
+  2. Deep Neural Networks
+  3. Stochastic Gradient Descent
+  4. Overfitting and Underfitting
+  5. Dropout and Batch Normalization
+  6. Binary Classification
+  Bônus: Detecting the Higgs Boson With TPUs
+
+Observação: nas questões de código, segui adiante sem colar a mensagem do
+check(). O curso foi concluído até a mensagem final ("Congratulations"), e o
+bônus foi executado até o fim.
+
+Em todas as lições, a célula de setup foi corrigida para tirar dois avisos
+(estilo do matplotlib e logs do TensorFlow); ver a Parte 2.
+
+---------------------------------------------------------------------
+Lição 1 - A Single Neuron (dataset Red Wine Quality)
+---------------------------------------------------------------------
+- Q1: input_shape = [11] (12 colunas menos o alvo 'quality').
+- Q2: modelo linear: keras.Sequential([layers.Dense(units=1,
+  input_shape=[11])]), com 11 pesos + 1 viés = 12 parâmetros.
+- Q3: w, b = model.weights (kernel com formato (11, 1) e bias (1,)).
+- Opcional: gráfico de um modelo linear não treinado, uma reta diferente a
+  cada execução (peso aleatório, viés 0).
+
+---------------------------------------------------------------------
+Lição 2 - Deep Neural Networks (dataset Concrete)
+---------------------------------------------------------------------
+- Q1: input_shape = [8] (9 colunas menos 'CompressiveStrength').
+- Q2: 3 camadas ocultas Dense(512, relu) + saída Dense(1) sem ativação
+  (530.433 parâmetros, calculado).
+- Q3: o mesmo tipo de modelo reescrito com camadas Activation('relu')
+  separadas dos Dense.
+- Opcional: gráficos de ativações alternativas à ReLU (elu, selu, swish).
+
+---------------------------------------------------------------------
+Lição 3 - Stochastic Gradient Descent (dataset Fuel Economy)
+---------------------------------------------------------------------
+- Pré-processamento: StandardScaler nas colunas numéricas, OneHotEncoder nas
+  categóricas e log no alvo 'FE'. Corrigido sparse=False -> sparse_output=False.
+- Q1: model.compile(optimizer='adam', loss='mae').
+- Q2: model.fit(X, y, batch_size=128, epochs=200).
+- Q3: a curva de perda (da época 5 em diante) oscilou entre ~0,024 e ~0,038,
+  sem tendência de queda: estabilizou, e treinar mais não ajudaria. O
+  tremor vem do SGD (cada lote estima o gradiente de forma um pouco diferente).
+- Animação do SGD (animate_sgd): célula com um loop que exibe as 8
+  combinações sugeridas de learning_rate, batch_size e num_examples.
+- Q4: lotes menores dão curvas mais ruidosas; taxas menores convergem mais
+  devagar; taxas grandes demais podem fazer o treino falhar.
+- Extra: célula comparando 6 combinações de taxa de
+  aprendizado e tamanho de lote (resultados não registrados).
+
+---------------------------------------------------------------------
+Lição 4 - Overfitting and Underfitting (dataset Spotify)
+---------------------------------------------------------------------
+- Q1: modelo linear -> underfitting (curvas próximas, val_loss nunca sobe).
+- Q2: modelo maior (128 -> 64 -> 1) -> overfitting (val_loss sobe cedo).
+- Q3: callbacks.EarlyStopping(min_delta=0.001, patience=5,
+  restore_best_weights=True).
+- Q4: o early stopping parou o treino quando o overfitting começou.
+- Minimum Validation Loss (MAE; menor é melhor): linear 0,1983; modelo maior
+  sem early stopping 0,1996; com early stopping 0,1988. Os três ficaram
+  praticamente empatados (diferenças na faixa do ruído).
+- Experimento extra (patience e min_delta, mesmo modelo, até 100 épocas):
+    sem early stopping ............ modelo final 0,2132 (100 épocas)
+    patience 2, 5, 10 e 20 ........ modelo final 0,1991 em todos
+                                    (épocas = 4 + patience)
+    patience 5, min_delta 0.0 ..... 0,1989
+    patience 5, min_delta 0.01 .... 0,2079 (pior!)
+  O melhor ponto foi sempre a época 4.
+
+---------------------------------------------------------------------
+Lição 5 - Dropout and Batch Normalization (Spotify e Concrete)
+---------------------------------------------------------------------
+- Q1: dois Dropout(0.3), um depois do Dense(128) e outro depois do Dense(64).
+- Q2: com dropout, a val_loss ficou perto do mínimo enquanto a loss de treino
+  caía: o overfitting foi evitado.
+- Q3: Concrete sem padronização e com SGD falha (perda explode, gráfico em
+  branco). Solução: BatchNormalization antes de cada Dense (a primeira com o
+  input_shape).
+- Q4: a batch normalization permitiu o treino.
+
+---------------------------------------------------------------------
+Lição 6 - Binary Classification (dataset de cancelamento de reservas de hotel)
+---------------------------------------------------------------------
+- Q1: modelo do diagrama: BatchNormalization(input_shape) -> 2 blocos
+  [Dense(256, relu) -> BatchNormalization -> Dropout(0.3)] ->
+  Dense(1, sigmoid). O diagrama foi enviado por print e conferido.
+- Q2: compile(optimizer='adam', loss='binary_crossentropy',
+  metrics=['binary_accuracy']).
+- Q3: treino com early stopping (patience=5): sem underfitting nem
+  overfitting; a acurácia subiu no mesmo ritmo em que a cross-entropy caiu.
+
+---------------------------------------------------------------------
+Bônus - Detecting the Higgs Boson With TPUs
+---------------------------------------------------------------------
+- Dataset: cerca de 11 milhões de colisões simuladas, 28 features (21 de
+  "baixo nível" e 7 de "alto nível"), em arquivos TFRecord (24 de treino e 8
+  de validação). Tarefa: classificação binária (Higgs x ruído de fundo).
+- Modelo: Wide & Deep (keras.experimental.WideDeepModel): uma parte linear em
+  paralelo com 5 blocos [Dense -> BatchNormalization -> ReLU -> Dropout(0.1)],
+  com saída sigmoid e métricas AUC e acurácia.
+- 1ª tentativa: a TPU não estava ligada ("Please provide a TPU Name"), o
+  notebook caiu para a CPU e a 1ª época tinha ETA de 2h41. Interrompida.
+- TPU indisponível: fila em 674º lugar.
+- Plano B (GPU T4 x2), tudo em uma célula autocontida: MirroredStrategy (2
+  GPUs, batch de 4096), UNITS 512 em vez de 2048, cada época vendo 1/10 dos
+  dados (256 passos).
+- Resultado (validação; maior é melhor para AUC e acurácia):
+    1º treino (early stopping restaurou a época 15):
+      val_loss 0,4747 | val_auc 0,8518 | acurácia 76,74%
+    2º treino, continuando do 1º, com ReduceLROnPlateau corrigido
+    (min_lr=1e-5) e patience=4 (restaurou a época 10):
+      val_loss 0,4596 | val_auc 0,8616 | acurácia 77,61%
+- Observação: o original usava min_lr=0.001, igual à taxa inicial do Adam,
+  então o ReduceLROnPlateau nunca reduzia a taxa (a coluna lr ficou em 0.0010
+  o tempo todo). Corrigido, a primeira redução (0.001 -> 0.0002) derrubou a
+  val_loss em 0,0108 numa única época.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS
+=====================================================================
+
+1) MatplotlibDeprecationWarning no setup
+   - Sintoma: aviso sobre plt.style.use('seaborn-whitegrid').
+   - Causa: os estilos "seaborn" do matplotlib foram renomeados na versão 3.6.
+   - Solução: plt.style.use('seaborn-v0_8-whitegrid').
+
+2) Logs "Unable to register cuDNN/cuFFT/cuBLAS factory"
+   - Sintoma: três linhas vermelhas ao carregar o TensorFlow.
+   - Causa: logs do C++, que não somem com warnings.
+   - Solução: os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3" e o primeiro import
+     do TensorFlow (ou de algo que o carregue, como o ex1 ou o dltools) com o
+     stderr redirecionado (os.dup2 para os.devnull e depois restaurado). O
+     import silenciado foi colocado no setup de todas as lições. Depois,
+     Restart & Run All.
+
+3) Log "Compiled cluster using XLA!" no primeiro fit
+   - Sintoma: aviso do absl/XLA no primeiro treino de cada notebook.
+   - Causa: compilação XLA, logada pelo C++ uma vez por sessão.
+   - Solução: envolver o primeiro model.fit no mesmo redirecionamento de
+     stderr (a barra de progresso sai pelo stdout e continua aparecendo).
+
+4) FutureWarning do OneHotEncoder
+   - Sintoma: "`sparse` was renamed to `sparse_output`".
+   - Solução: OneHotEncoder(sparse_output=False).
+
+5) Diagrama da Lição 6
+   - Sintoma: o diagrama da Lição 6 só aparece como imagem no notebook.
+   - Solução: a arquitetura foi deduzida e conferida com um print do diagrama.
+
+6) TPU não conectada no bônus
+   - Sintoma: "Number of accelerators: 1", devices só ['CPU'] e ETA de 2h41
+     por época.
+   - Causa: a cópia do notebook não estava com o acelerador TPU ligado.
+   - Solução: parar a célula (o KeyboardInterrupt resultante é esperado) e
+     ligar a TPU. A fila estava em 674º, então foi usada a GPU T4 x2 com o
+     modelo reduzido.
+
+7) min_delta e os pesos restaurados (duas vezes)
+   - Na Lição 4, min_delta=0.01 fez o early stopping restaurar a época 1, com
+     um modelo pior (0,2079), porque as melhoras reais eram menores que 0,01.
+   - No bônus, a célula de comparação reportou como "melhor" a época 13 (menor
+     val_loss do histórico), mas o modelo restaurado era o da época 10: as
+     épocas 11 a 13 melhoraram menos que min_delta. O erro foi reconhecido e
+     corrigido (a diferença era pequena: AUC 0,8621 x 0,8616).
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+Keras e TensorFlow
+- Neurônio linear: y = w·x + b. Dense(units) = uma camada de neurônios.
+- input_shape = número de features por exemplo, só na primeira camada.
+  Dados em tabela -> lista de um elemento, ex.: [11].
+- model.weights -> lista [kernel, bias]. Antes do treino: pesos aleatórios
+  (Glorot uniform) e viés 0.
+- Dense(n, activation='relu') == Dense(n) + Activation('relu'). A forma
+  separada permite inserir BatchNormalization entre as duas.
+- compile(optimizer, loss, metrics) define como aprender; fit(...) treina;
+  history.history guarda as curvas.
+- Callbacks: EarlyStopping(min_delta, patience, restore_best_weights) e
+  ReduceLROnPlateau(patience, factor, min_lr).
+- Functional API (keras.Input, x = camada(x), keras.Model(inputs, outputs)):
+  mais flexível que Sequential; usada no Wide & Deep.
+- tf.data: TFRecordDataset -> map(decoder) -> cache -> repeat -> shuffle ->
+  batch -> prefetch. O .cache() deixou as épocas 7x mais rápidas depois da
+  primeira passada pelos dados (37 s -> 5 s).
+- tf.distribute: TPUStrategy (8 núcleos) e MirroredStrategy (várias GPUs);
+  o modelo é criado dentro de strategy.scope(), e o lote total é
+  lote por réplica x número de réplicas.
+
+Treino de redes neurais
+- Perda: MAE na regressão; binary_crossentropy na classificação binária.
+  A acurácia não pode ser otimizada direto (não tem gradiente); a
+  cross-entropy é a substituta "suave".
+- SGD/Adam: o otimizador ajusta os pesos lote a lote. learning_rate = tamanho
+  do passo; batch_size = quanto ruído há em cada passo.
+- Curva de aprendizado: se estabilizou, treinar mais não ajuda.
+- Underfitting: curvas próximas e altas -> mais capacidade.
+  Overfitting: val_loss sobe enquanto loss cai -> menos capacidade, early
+  stopping ou dropout.
+- Com restore_best_weights=True, uma patience maior só custa tempo; um
+  min_delta grande demais custa qualidade.
+- Dropout: só age no treino; por isso a loss de treino pode ficar acima da
+  val_loss.
+- BatchNormalization: normaliza dentro da rede; salvou um treino que
+  explodia com dados sem padronização.
+- Reduzir a taxa de aprendizado no fim do treino ajuda os pesos a
+  "assentarem" no mínimo (no Higgs: AUC 0,8518 -> 0,8616).
+
+Ambiente Kaggle
+- TPU: Session options -> Accelerator; exige conta verificada, tem cota e
+  pode ter fila longa. "Number of accelerators" deve ser 8.
+- "Please provide a TPU Name to connect to" = não há TPU na sessão.
+- Rodar célula por célula em notebooks pesados; Run All só depois de
+  conferir o hardware.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+A história em poucas linhas
+---------------------------
+Comecei com um único "neurônio" que só sabia desenhar retas. Empilhei
+camadas e ganhei curvas. Aprendi a treinar (perda + otimizador + lotes +
+épocas), a perceber quando a rede decora em vez de aprender (overfitting) e
+três remédios para isso. Terminei classificando cancelamentos de hotel e,
+no bônus, treinando uma rede grande em 11 milhões de colisões de partículas
+usando duas GPUs, porque a TPU estava com fila.
+
+As ideias do curso, com analogias
+---------------------------------
+- Neurônio = uma fórmula de pesos. Cada entrada tem um "botão de volume"
+  (peso), e tudo é somado com um ajuste fixo (viés).
+- Camadas ocultas + ReLU = dobrar uma régua várias vezes. Uma régua só é
+  reta; dobrada em vários pontos, ela imita qualquer curva.
+- Treinar = descer uma montanha no escuro. A perda é a altura; o gradiente
+  diz para que lado é a descida; a taxa de aprendizado é o tamanho do passo;
+  o lote é quantos pontos do chão você tateia antes de cada passo.
+  Passo grande demais: você pula o vale. Poucos pontos tateados: você
+  cambaleia.
+- Overfitting = decorar as respostas da prova antiga. A validação é a prova
+  nova; quando a nota nela começa a cair, é hora de parar.
+- Early stopping = um professor que tira a prova da sua mão quando você
+  começa a piorar, e entrega a melhor versão que você já escreveu.
+- Dropout = treinar o time com jogadores faltando a cada treino. Ninguém
+  vira insubstituível, e o time aprende a jogar de verdade.
+- Batch normalization = um técnico que recalibra a escala dos números entre
+  as camadas, para nada ficar grande ou pequeno demais.
+- Sigmoid = transforma qualquer número em uma probabilidade de 0 a 1.
+- Reduzir a taxa de aprendizado no fim = estacionar o carro: primeiro rápido,
+  depois devagar para encaixar na vaga.
+
+As pegadinhas
+-------------
+- input_shape não conta as linhas, só as colunas de features, e vem numa
+  lista: [11], e não 11.
+- Saída de regressão: sem ativação. Saída de classificação binária: sigmoid.
+- Comparar modelos pelo "melhor ponto da curva" esconde o mais importante:
+  qual modelo sobra no fim. Sem early stopping, o modelo final era 7% pior
+  (0,2132 contra 0,1991).
+- min_delta grande demais faz o early stopping ignorar melhoras reais e
+  restaurar um modelo pior.
+- Um parâmetro mal ajustado pode desligar uma técnica sem gerar erro: o
+  min_lr igual à taxa inicial anulava o ReduceLROnPlateau. Olhar a coluna lr
+  do log revelou isso.
+- "Number of accelerators: 1" num notebook de TPU = está rodando na CPU.
+  Pare antes de esperar horas.
+
+O que eu fiz de concreto
+------------------------
+- 6 lições com redes para vinho, concreto, combustível, Spotify e hotel.
+- Experimento de early stopping com 7 configurações.
+- Bônus Higgs Boson adaptado de TPU para 2 GPUs: AUC 0,8616 e acurácia de
+  77,6% na validação, depois de corrigir o agendamento da taxa de
+  aprendizado.
+
+Se eu só lembrar de 5 coisas
+----------------------------
+1. Rede = camadas Dense com ReLU no meio; a saída depende da tarefa (nada
+   para regressão, sigmoid para classificação binária).
+2. compile (perda + otimizador) e depois fit (lotes + épocas).
+3. Sempre olhar a curva de validação: ela diz se falta capacidade ou se está
+   decorando.
+4. Contra overfitting: menos capacidade, early stopping com
+   restore_best_weights e dropout.
+5. Taxa de aprendizado é o parâmetro mais sensível: alta demais diverge,
+   baixa demais demora, e reduzi-la no fim melhora o resultado.
+
+Próximos passos
+---------------
+- Curso 13, Computer Vision: redes convolucionais (CNN) para imagens.
+  Competição no fim: Digit Recognizer; bônus Petals to the Metal (com TPU,
+  então tentar fora do horário de pico).

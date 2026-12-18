@@ -1,0 +1,341 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "COMPUTER VISION" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 30/11/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, TensorFlow e Keras (Sequential, Conv2D,
+MaxPool2D, GlobalAvgPool2D, Dense, Dropout, BatchNormalization, camadas de
+pré-processamento Random*, callbacks EarlyStopping e ReduceLROnPlateau,
+LearningRateScheduler), tf.nn (conv2d, relu, pool, conv1d), tf.data, TFRecord,
+tf.distribute, keras.applications (VGG16, ResNet50, EfficientNetB0),
+ImageDataGenerator, pandas, numpy, scikit-learn, matplotlib
+
+Objetivo do processo:
+  aprender a construir classificadores de imagem com redes convolucionais.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições + 3 bônus):
+  1. The Convolutional Classifier
+  2. Convolution and ReLU
+  3. Maximum Pooling
+  4. The Sliding Window
+  5. Custom Convnets
+  6. Data Augmentation
+  Bônus 1: Create Your First Submission (Petals to the Metal)
+  Bônus 2: Getting Started: TPUs + Cassava Leaf Disease
+  Bônus 3: Transfer Learning
+  Depois do curso: competição Digit Recognizer
+
+Observação: nenhuma questão voltou com erro de check(). Em todas as
+lições, a célula de setup foi corrigida para esconder os logs de C++ do
+TensorFlow (ver a Parte 2).
+
+---------------------------------------------------------------------
+Lição 1 - The Convolutional Classifier (dataset Car or Truck)
+---------------------------------------------------------------------
+- Q1: pretrained_base.trainable = False (base pré-treinada congelada).
+- Q2: cabeça Flatten() + Dense(6, relu) + Dense(1, sigmoid), lida no diagrama.
+- Q3: loss 'binary_crossentropy' e métrica 'binary_accuracy'.
+- Treino de 30 épocas: em CPU ficou lento demais e foi interrompido. Também
+  apareceu o log "Compiled cluster using XLA!" no primeiro fit.
+- Q4 (conceitual): curvas de treino e validação próximas = sem overfitting;
+  perda final maior que a da VGG16 do tutorial = underfitting leve.
+
+---------------------------------------------------------------------
+Lição 2 - Convolution and ReLU
+---------------------------------------------------------------------
+- Q1: kernel 3x3 de detecção de bordas (centro 8, vizinhos -1; soma 0).
+- Q2: conv_fn = tf.nn.conv2d.  Q3: relu_fn = tf.nn.relu.
+- Q4 (conceitual): kernel com uma coluna de 1s detecta linhas verticais; depois
+  da ReLU, praticamente só a linha vertical sobra.
+
+---------------------------------------------------------------------
+Lição 3 - Maximum Pooling
+---------------------------------------------------------------------
+- Q1: tf.nn.pool(..., window_shape=(2, 2), pooling_type='MAX',
+  strides=(2, 2), padding='SAME').
+- Q2 (conceitual): pooling repetido apaga pequenos deslocamentos
+  (invariância à translação): 64x64 -> 32 -> 16 -> 8 -> 4.
+- Exploração de GlobalAvgPool2D: cada mapa de características vira 1 número.
+- Q3 (conceitual): os 512 mapas da VGG16 viram 512 "notas" de presença de
+  cada característica; a cabeça só precisa ler essas notas.
+
+---------------------------------------------------------------------
+Lição 4 - The Sliding Window
+---------------------------------------------------------------------
+- Exploração opcional de stride, padding e tamanho do pooling com
+  visiontools.show_extraction (imagens circle_64, kaggle_k e car; kernels
+  edge, blur, bottom_sobel, emboss e sharpen).
+- Q1 (conceitual): três convoluções 3x3 empilhadas dão campo receptivo 7x7
+  (3 -> 5 -> 7), com 27 pesos, contra 49 de um único kernel 7x7.
+- Opcional: convolução 1D em série temporal (Google Trends "machine
+  learning"): detrend [-1, 1] mostra variações; average e spencer suavizam.
+
+---------------------------------------------------------------------
+Lição 5 - Custom Convnets (Car or Truck)
+---------------------------------------------------------------------
+- Q1: bloco 3 com Conv2D(128) + Conv2D(128) + MaxPool2D (seguindo o diagrama;
+  o texto do enunciado falava em outra quantidade de camadas).
+- Q2: compile com binary_crossentropy e binary_accuracy.
+- Treino de 50 épocas com checagem de GPU no início da célula.
+- Q3 (conceitual): a camada extra aumentaria o overfitting, mas o Dropout
+  compensou; a acurácia de validação subiu alguns pontos.
+
+---------------------------------------------------------------------
+Lição 6 - Data Augmentation (Car or Truck)
+---------------------------------------------------------------------
+- Exploração opcional das camadas RandomContrast, RandomFlip, RandomWidth,
+  RandomRotation e RandomTranslation.
+- Q1 (EuroSAT): flips e rotações (foto tirada de cima não tem orientação).
+- Q2 (Flowers): flip horizontal e rotações moderadas; mudar a cor é arriscado.
+- Q3: RandomContrast(0.10), RandomFlip('horizontal') e RandomRotation(0.10)
+  logo depois da camada de entrada.
+- Treino real em GPU (50 épocas): 1ª época 110 s, depois ~13 s. Ficou em
+  ~0,58 até a época 6 (chutando a classe majoritária), depois subiu.
+  Melhor val_loss 0,2303 (época 35, val_acc 0,9161); melhor val_acc 0,9182
+  (época 48); final 0,9042. Overfitting leve depois da época 35.
+- Q4 (conceitual): as curvas ficaram juntas por mais tempo; foi a melhor
+  acurácia do curso.
+
+---------------------------------------------------------------------
+Bônus 1 - Petals to the Metal (104 espécies de flores)
+---------------------------------------------------------------------
+- TPU em fila (535º); feito em GPU T4 x2.
+- Tutorial (VGG16, 512x512, 12 épocas) lento demais e estourou a RAM.
+- Versão final, num notebook só de envio: EfficientNetB0 congelada,
+  224x224, características extraídas uma vez (com as imagens espelhadas),
+  cabeça treinada em 17 s. Extração: 83 s.
+- Validação: acurácia 0,8823, macro F1 0,8733. Score: 0.87242 (macro F1,
+  maior é melhor). Registro: Competitions/Petals_to_the_Metal/.
+
+---------------------------------------------------------------------
+Bônus 2 - Cassava Leaf Disease (5 classes, code competition)
+---------------------------------------------------------------------
+- Mesma técnica (EfficientNetB0 congelada + features), em uma célula com dois
+  modos: treina e salva o modelo (internet ON) ou só carrega o modelo e
+  prevê (internet OFF, exigido no envio).
+- Extração 94 s, cabeça 16 s; validação 0,7773 (chutar a classe
+  majoritária daria 0,615).
+- Score: Private 0.7769 / Public 0.7759 (acurácia, maior é melhor).
+  Registro: Competitions/Cassava_Leaf_Disease/.
+
+---------------------------------------------------------------------
+Bônus 3 - Transfer Learning (urbano x rural)
+---------------------------------------------------------------------
+- ResNet50 congelada (pesos de arquivo) + Dense(2, softmax), SGD,
+  ImageDataGenerator com preprocess_input da ResNet.
+- 72 imagens de treino e 20 de validação; 1 época, 15 s: acc 0,7083,
+  val_acc 1,0000. A acurácia de treino é a média durante a época, por isso
+  fica abaixo da de validação; com 20 imagens, a validação vale pouco.
+
+---------------------------------------------------------------------
+Depois do curso - Digit Recognizer (MNIST)
+---------------------------------------------------------------------
+- CNN própria do zero, com augmentation leve (sem flip), BatchNorm, Dropout,
+  EarlyStopping e ReduceLROnPlateau.
+- 121 s, 18 épocas; melhor val_accuracy 0,9957. Score: 0.99457 (acurácia,
+  maior é melhor). Registro: Competitions/Digit_Recognizer/.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (sintoma, causa e solução)
+=====================================================================
+
+1) Logs "Unable to register cuDNN/cuFFT/cuBLAS factory"
+   - Causa: mensagens do C++ do TensorFlow ao ser importado.
+   - Solução: TF_CPP_MIN_LOG_LEVEL=3 antes do import e os imports que
+     carregam o TensorFlow (inclusive learntools...exN e visiontools) com o
+     stderr redirecionado para os.devnull. Repetir em cada notebook.
+
+2) "Compiled cluster using XLA!" no primeiro fit
+   - Solução: o mesmo bloco de stderr em volta do fit.
+
+3) Treino lentíssimo na Lição 1
+   - Causa: notebook em CPU.
+   - Solução: ligar GPU T4 x2; nas células de treino seguintes, um raise
+     logo no início se não houver GPU.
+
+4) SyntaxWarning: "is" with a literal (Lição 3)
+   - Causa: código do visiontools compara textos com "is".
+   - Solução: warnings.filterwarnings("ignore", category=SyntaxWarning,
+     message='"is" with a literal').
+
+5) UserWarning "not compatible with tight_layout" (Lição 3)
+   - Causa: GridSpec com espaçamento manual + autolayout=True do setup.
+   - Solução: with plt.rc_context({'figure.autolayout': False}) só nessa figura.
+
+6) Petals: lentidão, falta de RAM e reinício do kernel
+   - Causa: VGG16 em 512x512 numa GPU só; .cache() da validação em float32
+     ocupando ~11,7 GB; ao reiniciar, tudo da memória se perdeu (NameError).
+   - Solução: notebook só de envio, EfficientNetB0 congelada e extração de
+     características uma vez.
+
+7) Notebook novo: get_gcs_path falhou e GPUs: []
+   - Causa: no ambiente novo (Python 3.13, TF 2.21), os dados ficam em
+     /kaggle/input/competitions/<slug>/, e o notebook começa sem acelerador.
+   - Solução: achar a pasta com os.walk e ler do disco; ligar a GPU.
+
+8) Cassava exige internet desligada no envio
+   - Solução: commit 1 com internet (treina e salva cassava_model.keras),
+     saída anexada como Input e commit 2 sem internet (só carrega e prevê).
+   - A "internet" é a do notebook do Kaggle, não a do computador.
+   - A pontuação demora (fila + nova execução no teste oculto).
+
+9) ModuleNotFoundError: tensorflow.python.keras.preprocessing (Bônus 3)
+   - Causa: caminho interno antigo, removido nas versões novas.
+   - Solução: from tensorflow.keras.preprocessing.image import ImageDataGenerator.
+
+10) WARNING de retracing do tf.function
+   - Causa: vem do logging do Python (o bloco de stderr não pega).
+   - Solução: tf.get_logger().setLevel('ERROR').
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (registro técnico)
+=====================================================================
+
+Visão computacional:
+- Classificador convolucional = base (extrai características) + cabeça
+  (classifica). No transfer learning, a base vem pré-treinada e congelada.
+- Extração de características em 3 passos: convolução (filtra), ReLU
+  (detecta) e max pooling (condensa).
+- Kernel: o padrão dos números define o que ele detecta (bordas, linhas
+  verticais, desfoque...). A soma dos números controla o brilho.
+- Stride maior = saída menor; padding 'valid' encolhe, 'same' mantém.
+- Empilhar convoluções pequenas aumenta o campo receptivo com poucos pesos.
+- GlobalAvgPool2D troca o Flatten por uma média por mapa: menos parâmetros.
+- Convnet própria em blocos, com filtros dobrando a cada bloco
+  (32 -> 64 -> 128).
+- Data augmentation só ajuda se a imagem transformada continuar realista e
+  da mesma classe (flip sim para carros; não para dígitos).
+- Convolução também funciona em 1D (séries temporais).
+
+Ferramentas e Kaggle:
+- tf.nn.conv2d / relu / pool para ver as operações "na mão".
+- Saída sigmoid + binary_crossentropy (2 classes); softmax +
+  sparse_categorical_crossentropy (várias classes, rótulos inteiros).
+- Base congelada: extrair as características uma vez e treinar só a cabeça
+  é muito mais rápido que treinar o modelo inteiro a cada época.
+- EfficientNetB0 é bem mais leve que a VGG16 e espera pixels de 0 a 255.
+- decode_jpeg(ratio=2) decodifica pela metade do tamanho, mais rápido.
+- Code competition: o envio é o notebook, que roda de novo no teste oculto.
+- TPU tem fila; GPU T4 x2 resolveu tudo.
+
+Sobre as competições (Petals, Cassava e Digit Recognizer): velocidade x
+desempenho
+- Nas competições, a abordagem priorizou VELOCIDADE e SIMPLICIDADE em relação
+  ao desempenho máximo. Os motivos foram:
+    X) Tempo: o tutorial do Petals (VGG16, 512x512) e as primeiras tentativas
+       levavam de 30 a 40 minutos por célula, e o curso 13 foi o único em que
+       a demora virou problema.
+    Y) Recursos: a TPU estava em fila (535º no Petals), a GPU T4 x2 estourou a
+       RAM com o .cache() de imagens grandes e o kernel reiniciou, perdendo o
+       que estava em memória.
+    Z) Propósito: eram competições institucionais (Getting Started e uma
+       code competition antiga), feitas para praticar as técnicas do curso e
+       registrar uma participação, e não para disputar o topo do ranking.
+- O que isso produziu: baselines honestos, com a base pré-treinada congelada,
+  características extraídas uma vez e só a cabeça treinada (Petals 0.87242,
+  Cassava 0.7769, Digit Recognizer 0.99457). Eles provam o método e o fluxo
+  de trabalho, mas NÃO são o melhor que a técnica permite.
+- Havia espaço claro para melhorar, principalmente no Cassava (só cerca de
+  16 pontos acima de chutar a classe majoritária, 0,615) e no Petals:
+  fine-tuning das últimas camadas da base, imagens maiores, treino final com
+  treino + validação, ensemble e TTA. Não foram feitos por escolha, não por
+  limitação técnica.
+- Numa situação real (trabalho, produto ou competição valendo ranking), o
+  correto é buscar o MEIO TERMO: qualidade satisfatória e tempo razoável.
+  Acelerar só quando a demora for extrema, sem cortar épocas, dados ou
+  capacidade do modelo quando a demora é tolerável, e avisar se um atalho
+  puder custar qualidade.
+- Se alguém questionar os scores: os números são de baselines rápidos, com
+  melhorias conhecidas e não aplicadas por foco institucional. O que se pode
+  afirmar com segurança é o método (extração única de características), o
+  fluxo de code competition (treino com internet, envio sem internet) e a
+  comparação com o baseline da classe majoritária.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (linguagem normal)
+=====================================================================
+
+A HISTÓRIA EM POUCAS LINHAS
+Aprendi como um computador "enxerga" uma imagem: ele passa pequenos filtros
+pela foto, destaca padrões (bordas, texturas, formas), fica só com o que é
+forte e vai resumindo. No fim, uma pequena rede decide a classe. Usei isso
+para separar carros de caminhões, e depois em quatro competições/bônus:
+flores (104 espécies), doenças em folhas de mandioca, urbano x rural e dígitos
+escritos à mão (99,46% de acerto).
+
+AS IDEIAS DO CURSO, COM ANALOGIAS
+- Base + cabeça: a base é o "olho" que descreve a imagem ("tem roda, tem
+  janela, tem caçamba"); a cabeça é quem decide ("então é caminhão").
+- Transfer learning: pegar emprestado um "olho" já treinado em milhões de
+  fotos (ImageNet) e treinar só a cabeça. É como contratar alguém experiente
+  e só ensinar o trabalho novo.
+- Convolução: uma lupa com uma regra (o kernel) que percorre a imagem. Um
+  kernel de bordas acende onde a cor muda de repente.
+- ReLU: joga fora o que é negativo; fica só o que o filtro "encontrou".
+- Max pooling: de cada quadradinho 2x2, guarda o maior valor. A imagem
+  encolhe, e pequenos deslocamentos deixam de importar.
+- Stride e padding: o tamanho do passo da lupa e se ela "completa" as bordas.
+- Campo receptivo: quanto da imagem original cada neurônio enxerga. Três
+  lupas 3x3 em sequência enxergam 7x7, gastando menos.
+- Data augmentation: mostrar a mesma foto girada, espelhada ou com outro
+  contraste, como se fossem fotos novas. Só vale se continuar realista.
+
+PEGADINHAS
+- Sem GPU, treinar imagem é lentíssimo: sempre conferir o acelerador.
+- Flip vertical em carros (ou qualquer flip em dígitos) atrapalha.
+- Acurácia de treino abaixo da de validação no começo é normal: ela é a média
+  durante a época.
+- Com classes desbalanceadas, comparar com o "chute da classe maior"
+  (Cassava: 0,615).
+- .cache() de imagens grandes estoura a memória e reinicia o kernel.
+- Em code competitions, o envio precisa rodar com a internet do notebook
+  desligada.
+
+O QUE FIZ DE CONCRETO
+- 6 lições com classificadores de carros x caminhões (melhor val_acc 0,918).
+- Petals to the Metal: 0.87242 (macro F1).
+- Cassava Leaf Disease: 0.7769 (acurácia, private).
+- Transfer Learning urbano x rural com ResNet50.
+- Digit Recognizer: 0.99457 (acurácia), com CNN própria em 2 minutos.
+
+SE EU SÓ LEMBRAR DE 5 COISAS
+1. CNN = convolução (filtra) + ReLU (detecta) + pooling (condensa), em blocos.
+2. Base pré-treinada congelada + cabeça nova = ótimo resultado com pouco
+   treino.
+3. Com a base congelada, extrair as características uma vez e treinar só a
+   cabeça (segundos em vez de minutos).
+4. Augmentation reduz overfitting, mas tem que fazer sentido para os dados.
+5. Ligar a GPU e usar EarlyStopping; olhar as curvas de treino e validação.
+
+SOBRE AS COMPETIÇÕES (a versão honesta)
+Nas competições eu escolhi o caminho rápido e simples: a base pré-treinada
+ficou congelada, as imagens foram reduzidas e só a cabeça foi treinada. Os
+motivos: as células estavam levando de 30 a 40 minutos, a TPU estava em fila,
+a memória estourou, e eram competições institucionais, para praticar. É como
+lavar a louça depressa: ganhei ritmo e rotina (e entendi onde o tempo se
+perdia), mas a louça não ficou tão limpa como poderia. O Cassava (0.7769, só
+um pouco acima de chutar a classe maior) e o Petals (0.87242) tinham espaço
+claro para melhorar com fine-tuning, imagens maiores, ensemble e TTA; só não
+fiz porque o foco era outro. O Digit Recognizer (0.99457) já estava perto do
+teto. Num trabalho real, o certo é o meio termo: qualidade boa em tempo
+razoável, acelerando só quando a demora for extrema. Se alguém perguntar sobre
+as notas, a resposta é essa: são baselines rápidos, e eu sei o que faria para
+melhorar.
+
+PRÓXIMOS PASSOS
+- Curso 14, Intro to Game AI and Reinforcement Learning, com a competição
+  Connect X.
+- Ideias para voltar às competições: fine-tuning da base (descongelar as
+  últimas camadas), imagens maiores, ensemble e TTA.

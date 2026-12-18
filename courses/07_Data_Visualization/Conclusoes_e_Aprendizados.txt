@@ -1,0 +1,247 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "DATA VISUALIZATION" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 28/11/2026
+Plataforma: Kaggle Learn
+Linguagem e bibliotecas: Python, pandas, matplotlib, seaborn
+
+Objetivo do processo:
+  aprender a criar gráficos claros e a contar histórias com dados.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (8 lições):
+  1. Hello, Seaborn
+  2. Line Charts
+  3. Bar Charts and Heatmaps
+  4. Scatter Plots
+  5. Distributions
+  6. Choosing Plot Types and Custom Styles
+  7. Final Project
+  8. Creating Your Own Notebooks
+
+---------------------------------------------------------------------
+LIÇÃO 1 - HELLO, SEABORN
+---------------------------------------------------------------------
+- Conhecer o sistema de correção dos exercícios.
+- Carregar o ranking da FIFA com datas como índice (parse_dates).
+- Gráfico de linhas: o Brasil foi a única seleção a manter o 1º lugar por
+  pelo menos cinco anos (1996 a 2000).
+
+---------------------------------------------------------------------
+LIÇÃO 2 - LINE CHARTS
+---------------------------------------------------------------------
+- Visitantes de museus de Los Angeles.
+- Chinese American Museum em julho de 2018: 2620 visitantes.
+- Outubro de 2018: Avila Adobe teve 14658 visitantes a mais que o Firehouse
+  Museum.
+- Pico do Firehouse Museum por volta de setembro de 2014 (cerca de 61 mil),
+  sem efeito duradouro.
+- Sazonalidade do Avila Adobe: mais visitantes de março a agosto; baixas no
+  início do ano; picos diminuindo ao longo dos anos.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - BAR CHARTS AND HEATMAPS
+---------------------------------------------------------------------
+- Notas de jogos da IGN por plataforma e gênero.
+- Maior média no PC: 7,759930 (RPG). Pior gênero no PlayStation Vita:
+  Simulation.
+- Barras para jogos de corrida: Wii tem a menor média (5,01) e Xbox One a
+  maior (8,16).
+- Mapa de calor: melhor combinação Simulation no PlayStation 4 (9,2); piores
+  Fighting e Shooter no Game Boy Color (4,5).
+
+---------------------------------------------------------------------
+LIÇÃO 4 - SCATTER PLOTS
+---------------------------------------------------------------------
+- Pesquisa de popularidade de doces.
+- 3 Musketeers é mais popular que Almond Joy; Air Heads tem mais açúcar que
+  Baby Ruth.
+- Açúcar x popularidade: sem correlação forte; a reta mostra uma leve
+  correlação positiva.
+- Preço x popularidade, por chocolate: com chocolate, a reta sobe; sem
+  chocolate, desce. Os dados são poucos.
+- Gráfico de dispersão por categoria (swarmplot): o mais claro para mostrar
+  que doces com chocolate tendem a ser mais populares.
+
+---------------------------------------------------------------------
+LIÇÃO 5 - DISTRIBUTIONS
+---------------------------------------------------------------------
+- Medidas de tumores de mama (benignos B e malignos M).
+- Maior Perimeter (mean) nas 5 primeiras linhas: 87,46; Radius (mean) do Id
+  8510824: 9,504.
+- Histograma de Area (mean): malignos têm valores maiores e mais espalhados.
+- KDE de Radius (worst): um valor 25 indica mais provavelmente maligno.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - CHOOSING PLOT TYPES AND CUSTOM STYLES
+---------------------------------------------------------------------
+- Temas do seaborn: darkgrid, whitegrid, dark, white e ticks, testados em um
+  gráfico de músicas do Spotify.
+
+---------------------------------------------------------------------
+LIÇÃO 7 - FINAL PROJECT
+---------------------------------------------------------------------
+- Dataset escolhido por mim, com tema imobiliário: NYC Property Sales
+  (new-york-city/nyc-property-sales).
+- Arquivo: /kaggle/input/datasets/new-york-city/nyc-property-sales/
+  nyc-rolling-sales.csv
+- Limpeza: remoção da coluna de numeração e de duplicadas; preço e data
+  convertidos; nomes dos distritos; remoção de preços ausentes e de vendas
+  abaixo de US$ 10.000 (critério escolhido por nós).
+- Linhas: 84548 -> 58333.
+- Preço mediano por distrito:
+    Manhattan        US$ 1.175.000
+    Brooklyn         US$   775.000
+    Queens           US$   500.000
+    Staten Island    US$   470.000
+    Bronx            US$   410.000
+- Gráfico 1: barras do preço mediano por distrito.
+- Gráfico 2: distribuição (KDE) dos preços por distrito, em escala
+  logarítmica. Staten Island é o mais concentrado; Manhattan, o mais
+  espalhado.
+
+---------------------------------------------------------------------
+LIÇÃO 8 - CREATING YOUR OWN NOTEBOOKS
+---------------------------------------------------------------------
+- Tutorial, sem exercício: criar um notebook em kaggle.com/code, usar o
+  código de preparação, anexar um dataset, criar o gráfico e salvá-lo como
+  imagem.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. FutureWarning do seaborn (Lições 2, 5 e 6)
+   - Sintoma: avisos sobre use_inf_as_na e get_group.
+   - Causa: a versão do seaborn usa recursos que o pandas vai descontinuar.
+   - Solução: filtrar os FutureWarning vindos do seaborn, uma vez por
+     notebook:
+       import warnings
+       warnings.filterwarnings("ignore", category=FutureWarning,
+                               module="seaborn")
+
+2. SyntaxError ao trocar o tema (Lição 6)
+   - Causa: faltava fechar a aspa em "whitegrid".
+
+3. Escolher um dataset (Lição 7)
+   - Queria um tema empresarial real em vez do sugerido no tutorial.
+   - Solução: NYC Property Sales, publicado no Kaggle pela conta da cidade de
+     Nova York.
+
+4. Dados sujos (Lição 7)
+   - Sintoma: preços marcados com "-" e distritos em números.
+   - Solução: pd.to_numeric com errors="coerce" e map para os nomes.
+
+5. RuntimeWarning ao filtrar preços (Lição 7)
+   - Causa: comparação com valores vazios.
+   - Solução: dropna antes do filtro.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+LEITURA E PREPARO
+- read_csv com index_col e parse_dates.
+- to_numeric, to_datetime, map, dropna, drop_duplicates.
+
+GRÁFICOS
+- lineplot, barplot, heatmap (annot), scatterplot, regplot, lmplot,
+  swarmplot, histplot, kdeplot (fill, log_scale, common_norm).
+- hue separa grupos por cor.
+
+PERSONALIZAÇÃO
+- plt.figure(figsize=...), plt.title, plt.xlabel, plt.ylabel.
+- sns.set_style para temas.
+- Formatar o eixo em dólares com set_major_formatter.
+- plt.savefig("nome.png", dpi=150, bbox_inches="tight") salva a figura
+  (chamar na mesma célula do gráfico).
+
+INTERPRETAÇÃO
+- Pico isolado, sazonalidade e tendência são coisas diferentes.
+- Correlação não prova causa.
+- Médias escondem o tamanho dos grupos e a variação.
+- Mediana resiste melhor a valores extremos.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Você aprendeu a transformar tabelas em figuras que contam histórias:
+quem lidera um ranking, quando um museu lota, que plataforma vai mal em jogos
+de corrida, do que as pessoas gostam em doces e como diferenciar tipos de
+tumor. No fim, escolheu seus próprios dados, sobre vendas de imóveis em Nova
+York, limpou tudo e fez dois gráficos.
+
+---------------------------------------------------------------------
+QUAL GRÁFICO USAR
+---------------------------------------------------------------------
+1) LINHAS: "como mudou com o tempo?"
+       sns.lineplot(data=tabela)
+2) BARRAS: "quem é maior?"
+       sns.barplot(x=valores, y=categorias)
+3) MAPA DE CALOR: "qual combinação se destaca?"
+       sns.heatmap(data=tabela, annot=True)
+4) DISPERSÃO: "dois números andam juntos?"
+       sns.scatterplot(x=a, y=b, hue=grupo)
+       sns.regplot(x=a, y=b)                 # com uma reta
+       sns.lmplot(x="a", y="b", hue="g", data=df)  # uma reta por grupo
+5) ENXAME: "como um número se distribui em cada categoria?"
+       sns.swarmplot(x=categoria, y=numero)
+6) DISTRIBUIÇÃO: "onde os valores se concentram?"
+       sns.histplot(data=df, x="coluna", hue="grupo")   # contagem
+       sns.kdeplot(data=df, x="coluna", hue="grupo")    # curva suave
+
+---------------------------------------------------------------------
+COMO FAZER UM BOM GRÁFICO
+---------------------------------------------------------------------
+- Comece pela pergunta ou mensagem, e só depois escolha o tipo.
+- Mais informação nem sempre ajuda: tire o que distrai.
+- Dê um título que conte a conclusão e nomeie os eixos.
+- Ordene as barras.
+- Informe os critérios usados, como filtros.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Confira o que o eixo significa: em ranking, menor é melhor.
+- Escala logarítmica: cada marca vale 10 vezes a anterior.
+- Dados reais vêm sujos; limpe antes de desenhar.
+- Uma tendência com poucos dados é frágil.
+- Aviso não é erro; erro de aspas ou parênteses para tudo.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Tempo = linhas; categorias = barras; relação = dispersão.
+2. hue separa os grupos por cor.
+3. Distribuição se vê com histograma ou KDE.
+4. Um bom título diz a conclusão.
+5. Olhe e limpe os dados antes de confiar no gráfico.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Curso 08, Data Cleaning, que aprofunda a limpeza usada no projeto final.
+- O notebook de imóveis de Nova York é um bom candidato a ficar público no
+  perfil, com textos explicando a limpeza e as conclusões, depois de conferir
+  a licença do dataset.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

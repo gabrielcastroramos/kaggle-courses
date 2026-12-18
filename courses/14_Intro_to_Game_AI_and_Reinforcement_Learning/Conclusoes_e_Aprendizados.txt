@@ -1,0 +1,292 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO GAME AI AND REINFORCEMENT
+LEARNING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 01/12/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, kaggle_environments (ConnectX e Halite), numpy,
+minimax com poda alfa-beta, heurísticas, gymnasium, stable-baselines3 (PPO),
+sb3-contrib (MaskablePPO), PyTorch (rede convolucional própria)
+
+Objetivo do processo:
+  aprender a construir agentes que jogam, de regras fixas a aprendizado por
+  reforço.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (4 lições + 1 bônus):
+  1. Play the Game
+  2. One-Step Lookahead
+  3. N-Step Lookahead
+  4. Deep Reinforcement Learning
+  Bônus: Getting Started With Halite
+  Competição do curso: Connect X (um notebook por lição, cada um com sua
+  submissão)
+
+Observação: nenhuma questão voltou com erro de check(). Em todos os
+notebooks, a célula de setup (e a que importa o kaggle_environments) foi
+corrigida para esconder avisos e logs (ver a Parte 2).
+
+---------------------------------------------------------------------
+Lição 1 - Play the Game
+---------------------------------------------------------------------
+- Q1: agent_q1 percorre as colunas válidas e, se alguma vence
+  (check_winning_move com piece=obs.mark), joga nela; senão, joga aleatório.
+- Q2: agent_q2 acrescenta o bloqueio: se o oponente venceria numa coluna
+  (piece = 1 se obs.mark == 2, senão 2), joga nela. Ordem: vencer, bloquear,
+  aleatório.
+- Q3 (conceitual): mesmo assim o agente perde se o oponente criar duas ameaças
+  de vitória ao mesmo tempo, ou se a única jogada possível deixar o oponente
+  vencer em seguida (o agente só enxerga uma jogada à frente).
+- Q4: my_agent autocontido (imports e funções dentro da função, porque só o
+  código dela vai para o submission.py): vence; bloqueia; descarta colunas que
+  deixam o oponente vencer no turno seguinte; prefere as colunas centrais, com
+  sorteio entre empates.
+- Teste contra o agente random: venceu (1 -1).
+- Q5: gravação em submission.py e envio. Score da Version 1: 600.0 no início,
+  depois oscilou (486.5, 456.8) e estava em 534.9 na última leitura.
+
+---------------------------------------------------------------------
+Lição 2 - One-Step Lookahead
+---------------------------------------------------------------------
+- Q1: pesos da heurística A=1e6 (4 do agente), B=1 (3 do agente), C=0.1
+  (2 do agente), D=-0.1 (2 do oponente), E=-100 (3 do oponente). Resultado do
+  check: o agente venceu 84% das 50 partidas contra o agente do tutorial (que
+  venceu 16%).
+- Q2 (conceitual): numa jogada específica, a heurística do tutorial dá nota
+  igual a duas colunas e a da solução escolhe a ruim; ou seja, a heurística
+  pode ser melhor na média e ainda errar em certas situações (ela só avalia a
+  própria jogada, não a resposta do oponente).
+- Q3: my_agent autocontido com a heurística: simula cada coluna, pontua o
+  tabuleiro resultante e joga na de maior nota (empate sorteado).
+- Cuidado: a célula de gravação usa o modo "a" (acrescentar); como o arquivo
+  já tinha o agente aleatório padrão, foi preciso apagar o submission.py antes
+  de gravar (os.remove).
+- Score da Version 1: 600.0 no início, 553.3 e 429.2 na última leitura.
+
+---------------------------------------------------------------------
+Lição 3 - N-Step Lookahead
+---------------------------------------------------------------------
+- Q1 (conceitual): a heurística completa garante o bloqueio da vitória do
+  oponente; a simplificada às vezes não. Os pesos diferentes importam.
+- Q2: num_leaves = 7 ** 3 = 343 (7 colunas, profundidade 3).
+- Q3: árvore com folhas (100, -100, 90), (-5, 90, -80) e (3, 1, 2): mínimos
+  -100, -80 e +1; o agente escolhe o maior, então selected_move = 3.
+- Q4 (conceitual): o minimax ainda joga bem contra um oponente fraco, porque
+  supor um oponente ótimo apenas o superestima (só demora mais para ganhar).
+- Q5: my_agent com minimax e poda alfa-beta, autocontido:
+    * heurística vetorizada com numpy (todas as janelas de 4 contadas de uma
+      vez), com os pesos da Lição 2;
+    * vitórias e derrotas valem ±1e7, com bônus por rapidez;
+    * colunas do centro primeiro (poda melhor);
+    * aprofundamento iterativo com limite de 0,9 s por jogada (usa a melhor
+      jogada da última profundidade completa).
+- Teste contra o random: venceu (1 -1), em 1,8 s e 3,6 s por partida inteira.
+- Score da Version 1: 600.0 no início, depois 630.8 (o melhor dos três).
+
+---------------------------------------------------------------------
+Lição 4 - Deep Reinforcement Learning
+---------------------------------------------------------------------
+- Q1: best_option = 'C' (a rede de xadrez precisa de um nó por jogada possível:
+  4672).
+- Q2 (conceitual): recompensas para o campo minado: vitória +1, jogada
+  inválida -10, explodir mina -1 e casa limpa +1/100.
+- Q3 (opcional): treino com PPO.
+  * Execução 1 (50 mil passos, só contra random): 0,74 de vitórias contra o
+    random e 0,00 contra o negamax.
+  * Execução 2 (MaskablePPO, 300 mil passos, 32 minutos em CPU): 100 mil contra
+    random e 200 mil contra um oponente "vence/bloqueia" (com 25% de lances
+    aleatórios), com máscara de jogadas inválidas. Em 40 partidas cada:
+    0,78 contra random, 0,28 contra o bloqueador e 0,12 contra o negamax.
+  * Conclusão: melhorou, mas continuou muito abaixo do minimax da Lição 3.
+    Por isso o agente de RL não foi enviado à competição.
+- O código do tutorial (gym e API antiga) não combina com o stable-baselines3
+  2.x, que usa gymnasium; o ambiente foi reescrito com reset() devolvendo
+  (obs, info) e step() devolvendo 5 valores.
+
+---------------------------------------------------------------------
+Bônus - Getting Started With Halite
+---------------------------------------------------------------------
+- Agente do tutorial (SDK de helpers do Halite): cada navio tem um estado,
+  COLLECT (coleta halite, vai para a casa vizinha mais rica quando a atual
+  está pobre) ou DEPOSIT (volta ao estaleiro quando o carregamento passa de
+  500). Sem navios, o estaleiro cria um; sem estaleiros, um navio é convertido.
+- Duas proteções acrescentadas por mim: ship_states.get(...) (evita KeyError)
+  e checar se existem estaleiros antes de usar me.shipyards[0] (evita
+  IndexError se o estaleiro for destruído).
+- Teste do submission.py contra 3 agentes random: status DONE e halite final
+  6986 (contra -271, -37 e 303).
+- Envio impossível: "Submissions have been disabled for this competition."
+  A competição Halite está encerrada, então o bônus foi concluído como prática,
+  sem submissão e sem registro em Competitions/.
+
+---------------------------------------------------------------------
+Competição Connect X
+---------------------------------------------------------------------
+- Três submissões (uma por lição). Scores lidos em 01/12/2026, poucas horas
+  depois dos envios, ainda em ajuste: Lição 1 = 534.9, Lição 2 = 429.2,
+  Lição 3 = 630.8 (maior é melhor; todos começam em 600).
+- Registro: Competitions/Connect_X/.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (sintoma, causa e solução)
+=====================================================================
+
+1) Avisos ao importar o kaggle_environments
+   - Sintoma: DeprecationWarning (pkg_resources), logs cuDNN/cuFFT/cuBLAS e
+     mensagens INFO do OpenSpiel.
+   - Causa: vêm do import (Python, C++ do TensorFlow e logging).
+   - Solução: bloco com logging.disable(INFO), stderr do sistema redirecionado
+     (os.dup2), sys.stderr redirecionado (contextlib.redirect_stderr) e
+     warnings.catch_warnings. Em alguns casos o catch_warnings sozinho não
+     bastava (algum import reseta os filtros), por isso o redirecionamento do
+     sys.stderr. Repetir em cada notebook novo.
+
+2) NameError: name 'make' is not defined (Lição 3)
+   - Causa: o setup da lição não importa o make (suposição incorreta de que o setup já importava).
+   - Solução: importar from kaggle_environments import make.
+
+3) submission.py com duas funções (Lição 2)
+   - Causa: a célula de gravação usa o modo "a" e o arquivo já tinha o agente
+     aleatório padrão.
+   - Solução: apagar o arquivo antes (os.remove).
+
+4) Aviso do pip sobre dependências do RAPIDS (Lição 4)
+   - Sintoma: "ERROR: pip's dependency resolver does not currently take into
+     account all the packages..." (libcugraph, pylibraft, rmm).
+   - Causa: conflito entre pacotes do RAPIDS que já vêm no Kaggle; não tem
+     relação com o que se instala.
+   - Solução: rodar o pip por subprocess.run com capture_output e imprimir só
+     se o returncode não for 0.
+
+5) ImportError: cannot import name 'FloatSchedule' (Lição 4)
+   - Causa: o pip atualizou o stable-baselines3 no disco, mas o kernel tinha a
+     versão antiga já importada na memória.
+   - Solução: apagar de sys.modules os módulos stable_baselines3* e sb3_contrib*
+     antes de importar de novo (evitou o restart).
+
+6) UserWarning do gymnasium sobre env.action_masks
+   - Causa: o sb3-contrib acessa o método por baixo de um wrapper.
+   - Solução: warnings.filterwarnings("ignore", category=UserWarning,
+     module="gymnasium.core"). Inofensivo.
+
+7) Célula do Halite travando (env.render de 4 jogadores)
+   - Causa provável (não confirmada): a animação é pesada para o navegador.
+   - Solução: pular o render e testar o agente imprimindo status e halite
+     final dos jogadores.
+
+8) Halite sem submissão
+   - Mensagem: "Submissions have been disabled for this competition."
+   - Causa: competição encerrada.
+   - Solução: nenhuma; bônus feito como prática.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (registro técnico)
+=====================================================================
+
+Agentes de jogos:
+- Um agente é uma função (obs, config) que devolve a coluna a jogar. Para
+  enviar, ele precisa ser autocontido (imports e auxiliares dentro dele).
+- Regras fixas (vencer, bloquear) resolvem muito, mas não enxergam ameaças
+  duplas nem jogadas que preparam a derrota.
+- Heurística: nota para o tabuleiro (janelas de 4 casas com 2, 3 ou 4 peças).
+  Pesos pequenos e grandes definem as prioridades.
+- Minimax: o agente maximiza, o oponente minimiza; as folhas da árvore recebem
+  nota pela heurística. A árvore cresce como 7^profundidade.
+- Poda alfa-beta: não avalia ramos que não podem mudar a decisão.
+- Aprofundamento iterativo com limite de tempo: sempre existe uma resposta
+  pronta, e o agente usa a profundidade que o tempo permite.
+- Para acelerar a heurística: vetorizar com numpy (índices das janelas
+  calculados uma vez).
+
+Aprendizado por reforço:
+- Agente, ambiente, ação, recompensa. A rede tem um nó de saída por ação
+  possível.
+- Recompensa: a vitória vale muito, jogadas inválidas são penalizadas e um
+  pequeno prêmio por sobreviver evita partidas sem sentido.
+- PPO com rede convolucional sobre o tabuleiro (1x6x7).
+- Máscara de ações inválidas (MaskablePPO) evita perder treino com jogadas
+  proibidas.
+- Currículo: começar com oponente fraco e passar a um mais forte.
+- RL aprende devagar: 300 mil passos deram 0,12 de vitórias contra o negamax.
+  Num jogo pequeno e conhecido, busca com heurística ganha de pouco treino.
+
+Ferramentas e Kaggle:
+- Pontuação das competições de simulação: começa em 600 e se ajusta a cada
+  partida (rating); oscila bastante nas primeiras horas.
+- Cada lição é um notebook novo; cada submissão é de um notebook.
+- Competições de simulação encerradas podem desabilitar envios.
+- PPO com rede pequena roda melhor em CPU; a GPU não ajudou e consome a cota.
+- Treinos longos: mostrar progresso por callback (passos e segundos).
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (linguagem normal)
+=====================================================================
+
+A HISTÓRIA EM POUCAS LINHAS
+Aprendi a ensinar um computador a jogar "4 em linha" de três jeitos. Primeiro
+com regras ("se der para ganhar, ganhe; se o outro for ganhar, bloqueie"),
+depois dando notas ao tabuleiro e olhando uma jogada à frente, depois olhando
+várias jogadas à frente com o minimax. No fim, vi o computador aprender sozinho,
+jogando muito e recebendo recompensas. O agente do minimax foi o melhor: o que
+aprendeu sozinho, com pouco treino, ficou bem atrás.
+
+AS IDEIAS DO CURSO, COM ANALOGIAS
+- Regras fixas: o jogador iniciante que só pensa na jogada seguinte.
+- Heurística: um "olhômetro". Você dá pontos por situações boas (três peças
+  alinhadas) e tira por situações ruins (o outro com três alinhadas).
+- Olhar à frente: como no xadrez, pensar "se eu jogar aqui, ele joga ali, e
+  então...".
+- Minimax: supor que o adversário vai sempre jogar o melhor possível contra
+  você, e escolher a jogada cujo pior cenário é o menos ruim.
+- Poda alfa-beta: parar de analisar um caminho assim que se vê que ele não
+  pode ser melhor do que um que você já tem. Poupa muito tempo.
+- Aprendizado por reforço: aprender como uma criança com um videogame. Joga,
+  ganha ponto ou perde ponto, e vai ajustando o que faz.
+- Recompensa: o "placar" que você inventa para o agente. Se for mal pensado,
+  ele aprende a coisa errada.
+- Currículo: treinar primeiro contra alguém fácil e depois contra alguém mais
+  difícil.
+
+PEGADINHAS
+- Um agente tem que ser autocontido para ser enviado (tudo dentro da função).
+- A célula que grava o submission.py acrescenta ao arquivo: apague o antigo.
+- O score da competição começa em 600 e oscila muito nas primeiras horas; só
+  vale olhar depois de alguns dias.
+- Heurística melhor "na média" ainda pode errar numa jogada específica.
+- Aprendizado por reforço precisa de MUITO treino. Não espere vencer um
+  minimax com 50 mil ou 300 mil passos.
+- Bibliotecas novas mudam o jeito de escrever o ambiente (gym virou
+  gymnasium).
+- Competições encerradas podem não aceitar envio (Halite).
+
+O QUE FIZ DE CONCRETO
+- 4 agentes de Connect Four: regras, heurística, minimax com poda alfa-beta e
+  um agente de aprendizado por reforço (PPO com máscara).
+- 3 submissões na Connect X: 534.9, 429.2 e 630.8 (o minimax foi o melhor).
+- Bônus Halite: agente que coleta e deposita halite (6986 contra três
+  aleatórios), sem envio por a competição estar encerrada.
+
+SE EU SÓ LEMBRAR DE 5 COISAS
+1. Heurística: dar nota ao tabuleiro. Minimax: supor o melhor adversário e
+   escolher a jogada de melhor pior caso.
+2. Alfa-beta e aprofundamento iterativo fazem o minimax caber no tempo.
+3. O agente que aprende por reforço depende da recompensa e de muito treino.
+4. Máscara de jogadas inválidas e currículo ajudam o treino.
+5. O score de competição de simulação oscila: espere antes de concluir.
+
+PRÓXIMOS PASSOS
+- Curso 15, Geospatial Analysis, sem competição.
+- Ideias para voltar ao Connect X: melhorar o minimax (mais profundidade,
+  heurística mais rica, ordenação de jogadas) ou treinar o agente de RL por
+  muito mais tempo, com self-play.

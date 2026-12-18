@@ -1,0 +1,113 @@
+PETALS TO THE METAL - FLOWER CLASSIFICATION ON TPU
+==================================================
+
+Data: 30/11/2026
+Tipo: competição Getting Started do Kaggle (treino, leaderboard contínuo, sem prêmio)
+Link: https://www.kaggle.com/competitions/tpu-getting-started
+Notebook de envio: "Petals to the Metal - Flower Classification" (Version 1)
+Ponto de partida: bônus 1 do curso 13 (Computer Vision), tutorial "Create Your First
+Submission" (VGG16 em TPU).
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Classificar fotos de flores em 104 espécies.
+Métrica: macro F1 (média do F1 de cada classe). MAIOR é melhor (máximo 1).
+
+
+2. OS DADOS
+-----------
+- TFRecords com imagens JPEG em 4 tamanhos (192, 224, 331 e 512 pixels).
+- 12753 imagens de treino, 3712 de validação e 7382 de teste (sem rótulo).
+- Caminho no ambiente novo: /kaggle/input/competitions/tpu-getting-started/
+
+
+3. VERSÕES E SCORES
+-------------------
+Version 1: EfficientNetB0 congelada (ImageNet), imagens 224x224, características
+extraídas uma vez (treino + treino espelhado), cabeça Dropout(0.2) + Dense(104,
+softmax), Adam 1e-3, EarlyStopping (parou em 31 épocas).
+  - Tempos reais: extração 83 s, treino da cabeça 17 s.
+  - Validação: acurácia 0.8823, macro F1 0.8733.
+  - Public Score: 0.87242.
+
+
+4. DESAFIOS
+-----------
+- TPU em fila (535º). Solução: GPU T4 x2.
+- Tutorial original (VGG16, 512x512, 12 épocas) muito lento em GPU.
+- "Your notebook tried to allocate more memory than is available": o .cache() da
+  validação em 512x512 float32 ocupa ~11,7 GB, mais o shuffle(2048). Kernel reiniciou
+  e tudo da memória se perdeu (NameError em display_training_curves).
+- Notebook novo: KaggleDatasets().get_gcs_path('tpu-getting-started') deu
+  "Dataset not found for directory". Solução: ler os TFRecords do disco, procurando a
+  pasta com os.walk.
+- Notebook novo começou sem acelerador (GPUs: []). Ligar GPU em Session options.
+- Ambiente novo: Python 3.13 e TF 2.21 (o tutorial copiado usava Python 3.10).
+
+
+5. APRENDIZADOS
+---------------
+- Com a base congelada, a saída dela é sempre a mesma para cada imagem: extrair as
+  características uma vez e treinar só a cabeça é muitas vezes mais rápido que
+  treinar o modelo inteiro por várias épocas.
+- EfficientNetB0 é muito mais leve que a VGG16 e mais precisa. Ela espera pixels de
+  0 a 255 (normaliza por dentro).
+- A competição não exige TPU: GPU serve.
+- Coletar características e ids na mesma passada garante o alinhamento; a F1 de
+  validação alta confirma que a ordem está certa.
+
+
+6. CÓDIGO PRINCIPAL (resumo)
+----------------------------
+base = tf.keras.applications.EfficientNetB0(include_top=False, weights='imagenet',
+                                            pooling='avg', input_shape=[224, 224, 3])
+base.trainable = False
+
+@tf.function
+def embed(images):
+    return base(images, training=False)
+
+# extract(split): para cada lote do TFRecordDataset -> (embed(images), rótulos/ids)
+X_train = concat(features do treino, features do treino espelhado)
+
+head = tf.keras.Sequential([
+    tf.keras.Input(shape=(1280,)),
+    tf.keras.layers.Dropout(0.2),
+    tf.keras.layers.Dense(104, activation='softmax'),
+])
+head.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+             loss='sparse_categorical_crossentropy',
+             metrics=['sparse_categorical_accuracy'])
+head.fit(X_train, y_train, validation_data=(X_valid, y_valid), epochs=100,
+         batch_size=256, callbacks=[EarlyStopping(patience=5,
+         restore_best_weights=True)])
+
+submission = pd.DataFrame({'id': test_ids.astype('U'), 'label': predictions})
+submission.to_csv('submission.csv', index=False)
+
+
+7. IDEIAS PARA UMA PRÓXIMA TENTATIVA
+------------------------------------
+- Treinar a cabeça final com treino + validação juntos.
+- Base maior (EfficientNetB3) ou imagens 331x331.
+- Fine-tuning: descongelar as últimas camadas da base com learning rate baixo.
+
+
+8. NOTA SOBRE A ABORDAGEM (velocidade x desempenho)
+---------------------------------------------------
+Esta versão é um BASELINE RÁPIDO, feito priorizando velocidade e simplicidade, e não
+o desempenho máximo. Motivos:
+- Tempo: o tutorial (VGG16, 512x512) era lento demais e o curso 13 foi o único em que a
+  demora virou problema (células de 30 a 40 minutos).
+- Recursos: TPU em fila (535º) e estouro de RAM na GPU com o .cache() da validação.
+- Propósito: competição Getting Started, feita para praticar as técnicas do curso, não
+  para disputar o topo do ranking.
+O que se ganhou: método validado (extração única de características, cabeça treinada em
+17 s), um baseline medido (0.87242) e o diagnóstico dos gargalos.
+Havia espaço claro para melhorar (itens da seção 7: fine-tuning, imagens maiores, base
+maior, treino com treino + validação). Não foram feitos por escolha, não por limitação
+técnica. Citado de memória e não verificado: soluções com fine-tuning e imagens maiores
+costumam ficar bem acima deste score.
+Numa situação real, o certo é o meio termo: qualidade satisfatória em tempo razoável,
+acelerando só quando a demora for extrema.

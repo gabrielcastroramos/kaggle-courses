@@ -1,0 +1,189 @@
+=====================================================================
+COMPETIÇÃO "STORE SALES - TIME SERIES FORECASTING" (KAGGLE)
+=====================================================================
+
+Data: 30/11/2026
+Tipo: Getting Started (competição oficial de treinamento, contínua e com
+ranking móvel)
+Link: https://www.kaggle.com/competitions/store-sales-time-series-forecasting/overview
+Notebooks:
+  - Exercise: Seasonality (Lição 3 do curso 11), envio 1;
+  - Store Sales - Hybrid Forecasting (criado na página da competição, só
+    para envios), envios 2 e 3.
+Ponto de partida: curso 11, Time Series. A competição faz parte dos
+exercícios do curso.
+
+
+---------------------------------------------------------------------
+O DESAFIO
+---------------------------------------------------------------------
+Prever as vendas diárias da Corporación Favorita, rede de supermercados do
+Equador, em 1782 séries (54 lojas x 33 famílias de produtos), para os 16 dias
+de 16/08 a 31/08/2017.
+- Alvo: sales. É um problema de previsão de séries temporais (regressão).
+- Origem da previsão: 15/08/2017 (fim do treino). Horizonte: 16 passos.
+  Lead time: 1 dia.
+- Métrica: RMSLE, Root Mean Squared Logarithmic Error (raiz do erro
+  quadrático médio entre log(1 + previsto) e log(1 + real), com logaritmo
+  natural). Quanto MENOR, melhor. Nome e logaritmo natural confirmados em
+  Overview -> Evaluation em 30/11/2026; o "1 +" é da fórmula padrão (a
+  fórmula da página é uma imagem e não veio no texto copiado).
+- Arquivo de envio: cabeçalho "id,sales" e uma linha por id do teste
+  (28512 linhas).
+
+
+---------------------------------------------------------------------
+OS DADOS
+---------------------------------------------------------------------
+Arquivos em /kaggle/input/competitions/store-sales-time-series-forecasting/:
+train.csv, test.csv, sample_submission.csv, holidays_events.csv,
+stores.csv, oil.csv e transactions.csv.
+- train.csv: id, date, store_nbr, family, sales, onpromotion (2013 a
+  15/08/2017). Não tem o dia 25/12 (lojas fechadas).
+- test.csv: as mesmas colunas, sem sales. O onpromotion do período de teste
+  é conhecido (a empresa planeja as promoções).
+- Não usados: oil.csv e transactions.csv.
+
+
+---------------------------------------------------------------------
+OS TRÊS ENVIOS
+---------------------------------------------------------------------
+Validação: os últimos 16 dias antes do teste, do mesmo tamanho do
+horizonte. Os números da validação servem para comparar modelos entre si,
+não para prever o score exato.
+
+ENVIO 1 - Exercise: Seasonality, Version 1 (modelo da Lição 3)
+  - Uma regressão linear para as 1782 séries, treinada em 2017: tendência
+    linear, dummies do dia da semana, Fourier mensal (ordem 4) e indicador
+    de Ano Novo.
+  - Ajustes: tirei o infer_datetime_format, cortei previsões negativas
+    (clip) e conferi o formato: (28512, 2).
+  - Public Score: 0.51090.
+
+ENVIO 2 - Store Sales - Hybrid Forecasting, Version 1 (híbrido)
+  - Alvo em log1p (combina com a RMSLE); previsões voltam com expm1.
+  - Modelo 1: regressão linear com tendência, dia da semana, Fourier mensal
+    e feriados nacionais.
+  - Modelo 2: XGBoost nos resíduos, com onpromotion, loja, família, dia da
+    semana e dia do mês.
+  - Séries sem venda nos últimos 14 dias recebem 0.
+  - Validação (31/07 a 15/08/2017):
+        Linear, escala normal (parecido com o envio 1)   0,57738
+        Linear, escala log                               0,56541
+        Híbrido, escala log                              0,54741
+  - Public Score: 0.50866 (ganho bem menor que o da validação).
+
+ENVIO 3 - Store Sales - Hybrid Forecasting, Version 2 (Direct com lags)
+  - Estratégia Direct da Lição 6: 16 modelos XGBoost, um por dia do
+    horizonte.
+  - Exemplos de treino: "origens" semanais, todas às terças (o mesmo dia
+    da semana da origem do teste), de 20/09/2016 em diante. Para cada
+    origem, as features usam só os dados até ela, e os alvos são os 16 dias
+    seguintes (em log1p). As origens cuja janela inclui o Natal ficaram de
+    fora. Foram 40 origens na validação e 43 no treino final.
+  - Features (50): médias móveis de 3, 7, 14, 28, 56 e 112 dias; vendas dos
+    últimos 7 dias; média do mesmo dia da semana nas últimas 4 e 12
+    semanas; dias sem venda nos últimos 28; promoções dos últimos 14 dias e
+    de cada um dos 16 dias futuros; loja, família, tipo e cluster da loja
+    (stores.csv).
+  - Validação justa, com o envio 2 na mesma janela (26/07 a 10/08/2017):
+        Envio 2 (híbrido)   0,55738
+        Envio 3 (Direct)    0,41901
+  - Public Score: 0.39539 (MELHOR). Ganho de cerca de 22% sobre o envio 2,
+    próximo dos 25% da validação.
+
+
+---------------------------------------------------------------------
+DESAFIOS
+---------------------------------------------------------------------
+1. Avisos do pandas e do statsmodels (infer_datetime_format, 'M' is
+   deprecated, stack). Resolvidos com filtros de FutureWarning e tirando o
+   infer_datetime_format do read_csv.
+2. A validação do envio 2 prometeu 5% de ganho, e o leaderboard deu 0,4%.
+   Uma janela de validação só pode exagerar. No envio 3, a validação acertou
+   bem melhor.
+3. Comparação justa: para decidir o envio 3, rodei o modelo do envio 2 na
+   mesma janela de validação, e não usei o número antigo.
+4. Organização: um notebook só para envios, com cada versão gerando um
+   arquivo com nome diferente (submission_v2_hybrid.csv e
+   submission_v3_direct.csv). Os nomes "v2" e "v3" dos arquivos não batem
+   com as versões do notebook (Version 1 e 2).
+5. Origens extras do treino final: houve confusão inicial sobre quais eram as 3
+   (as certas são 11/07, 18/07 e 25/07/2017), corrigida em seguida.
+
+
+---------------------------------------------------------------------
+APRENDIZADOS
+---------------------------------------------------------------------
+- Treinar no log quando a métrica é RMSLE.
+- O calendário sozinho (tendência e sazonalidade) explica pouco. O que mais
+  ajudou foi o estado recente de cada série: nível, padrão semanal e se ela
+  está parada.
+- Transformar a série em uma tabela de "origens" (features até o dia t,
+  alvos nos 16 dias seguintes) faz um modelo de árvore comum virar um
+  modelo de previsão, sem vazamento.
+- Origens no mesmo dia da semana do teste deixam cada um dos 16 modelos
+  sempre prevendo o mesmo dia da semana.
+- Promoções futuras podem ser features, porque são conhecidas antes.
+- Validar no mesmo tamanho do horizonte e comparar os modelos na mesma
+  janela.
+
+
+---------------------------------------------------------------------
+CÓDIGO PRINCIPAL (ENVIO 3, PARTE ESSENCIAL)
+---------------------------------------------------------------------
+keys = ['store_nbr', 'family']
+days = pd.date_range('2016-06-01', '2017-08-15', freq='D')
+sales_w = tr_df.pivot_table(index='date', columns=keys,
+                            values='sales').reindex(days).fillna(0.0)
+log_w = np.log1p(sales_w)
+
+def make_features(t):
+    X = {}
+    for w in [3, 7, 14, 28, 56, 112]:
+        X[f'mean_{w}'] = log_w.loc[t - D(w - 1):t].mean().values
+    for l in range(7):
+        X[f'lag_{l + 1}'] = log_w.loc[t - D(l)].values
+    for d in range(7):
+        for k in [4, 12]:
+            X[f'dow{d}_mean_{k}w'] = log_w.loc[
+                [t - D(d + 7 * i) for i in range(k)]].mean().values
+    X['zero_days_28'] = (sales_w.loc[t - D(27):t] == 0).sum().values
+    X['promo_sum_14'] = promo_all.loc[t - D(13):t].sum().values
+    X['promo_future_16'] = promo_all.loc[t + D(1):t + D(16)].sum().values
+    for h in range(1, 17):
+        X[f'promo_d{h}'] = promo_all.loc[t + D(h)].values
+    return pd.concat([static, pd.DataFrame(X)], axis=1)
+
+params = dict(n_estimators=300, learning_rate=0.07, max_depth=8,
+              min_child_weight=10, subsample=0.8, colsample_bytree=0.8,
+              tree_method='hist', n_jobs=-1, random_state=0)
+
+def fit_predict(train_origins, pred_origin):
+    X_tr, Y_tr = build(train_origins)
+    X_fc = make_features(pred_origin)
+    preds = np.zeros((16, len(cols)))
+    for h in range(16):
+        model = XGBRegressor(**params).fit(X_tr, Y_tr[:, h])
+        preds[h] = model.predict(X_fc)
+    ...  (expm1, clip em 0 e zero nas séries paradas)
+
+(O código completo está no notebook Store Sales - Hybrid Forecasting,
+Version 2.)
+
+
+---------------------------------------------------------------------
+IDEIAS PARA UMA PRÓXIMA TENTATIVA
+---------------------------------------------------------------------
+- Usar mais histórico (2015 em diante) e mais origens (não só às terças,
+  com o dia da semana como feature).
+- LightGBM no lugar do XGBoost (o que as soluções da Favorita usavam) e
+  média de alguns modelos com sementes diferentes.
+- Features de feriados locais e regionais e do salário (dias 15 e último
+  dia do mês).
+- Testar oil.csv e transactions.csv.
+- Validar em mais de uma janela.
+
+=====================================================================
+FIM DO REGISTRO
+=====================================================================

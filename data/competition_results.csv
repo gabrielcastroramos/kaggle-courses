@@ -1,0 +1,14 @@
+competition,kaggle_slug,type,metric,higher_is_better,best_score,score_kind,placement,participants,year
+Titanic,titanic,Getting Started,accuracy,true,0.77511,public,,,2026
+Housing Prices Competition for Kaggle Learn Users,home-data-for-ml-course,Learn,error in dollars,false,14964.12435,public,,,2026
+Spaceship Titanic,spaceship-titanic,Getting Started,accuracy,true,0.79705,public,,,2026
+House Prices - Advanced Regression Techniques,house-prices-advanced-regression-techniques,Getting Started,RMSE of log price,false,0.11940,public,,,2026
+Store Sales - Time Series Forecasting,store-sales-time-series-forecasting,Getting Started,RMSLE,false,0.39539,public,,,2026
+Digit Recognizer,digit-recognizer,Getting Started,accuracy,true,0.99457,public,,,2026
+Petals to the Metal - Flower Classification on TPU,flower-classification-with-tpus,Getting Started,macro F1,true,0.87242,public,,,2026
+Cassava Leaf Disease Classification,cassava-leaf-disease-classification,Code competition,accuracy,true,0.7769,private,,,2026
+Connect X,connectx,Simulation,skill rating,true,630.8,leaderboard (still adjusting),,,2026
+New York City Taxi Fare Prediction,new-york-city-taxi-fare-prediction,Playground (late submission),RMSE in dollars,false,3.34054,public,,,2026
+smoker or NOP,smoker-or-no,Community,ROC AUC,true,0.87545,private,1,9,2026
+TJ CV Club: Closet Classifier,tjcv-closet-classifier,Community,accuracy,true,0.96460,private,1,7,2026
+Casagrande 2026B - nanoGPT,casagrande-2026-b,Community,composite score (1-100),true,92.24462,final,1,17,2026

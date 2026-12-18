@@ -1,0 +1,243 @@
+TJ CV CLUB: CLOSET CLASSIFIER (tjcv-closet-classifier)
+======================================================
+
+Data: 04/12/2026 (escolha da competição e 1º envio) a 06/12/2026 (encerramento às
+01:59, horário de Brasília). Resultado final registrado em 06/12/2026.
+RESULTADO: 1º LUGAR de 7 participantes no leaderboard privado (0.96460). Objetivo
+cumprido.
+Tipo: competição Community do Kaggle (de um clube escolar, aberta a todos; não dá
+medalha).
+Link: https://www.kaggle.com/competitions/tjcv-closet-classifier
+Notebook (PÚBLICO desde 06/12/2026):
+https://www.kaggle.com/code/gabrielcastroramos/closet-classifier-ensemble
+"Closet Classifier - Ensemble" (PyTorch, GPU T4 x2). Versions 1 e 2 foram
+commits (Save & Run All). A rodada 3 rodou na sessão interativa do mesmo notebook
+(o commit ficou horas na fila e foi cancelado; ver seção 4).
+Envio: CSV baixado do Output e enviado manualmente (Submit Prediction). Os envios
+da Version 1 e da Version 2 saíram do próprio commit do notebook.
+Ponto de partida: depois do curso 16 (Intro to AI Ethics), antes do curso 17;
+escolhida entre 10 competições Community avaliadas em 04/12/2026 (critério: evitar
+as que são avaliação de alunos). A chance de vencer foi estimada em ~55% na escolha
+e em ~40% na véspera do fim (estimativas, não resultados).
+OBJETIVO: VENCER (1º lugar).
+
+Arquivos nesta pasta: este registro, o texto do post da Discussion
+(Discussion_Post.md), a célula de introdução do notebook (Notebook_Intro_Cell.md),
+os 2 CSVs da rodada 3
+(submission_ens11_all_flip.csv e submission_ens11_all_flip+8.csv), os logs de
+treino das duas GPUs (log_gpu0.txt, log_gpu1.txt) e os 4 JSONs de validação dos
+modelos novos (wrn28_10_f6, f8, f9, f10).
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Classificar imagens de roupas em 10 classes (conjunto no estilo Fashion-MNIST,
+28x28 em tons de cinza, "limpo"). Métrica: acurácia, a fração das imagens de teste
+cujo rótulo previsto é o verdadeiro. MAIOR é melhor.
+Regras principais (copiadas da página da competição):
+- HONOR CODE: o Fashion-MNIST é público, inclusive os rótulos do teste oficial.
+  Usar esses rótulos, ou casar as imagens de teste com eles de qualquer forma, é
+  trapaça e desclassifica. Treinar só com o train.csv.
+- Máximo de 5 envios por dia; 2 envios selecionáveis para o placar final.
+- Em empate, vence quem enviou primeiro.
+- Modelos pré-treinados e bibliotecas externas são permitidos se declarados no
+  texto da solução (nenhum foi usado: todos os modelos foram treinados do zero).
+- Os 3 primeiros apresentam a solução por 5 minutos em uma reunião do clube.
+- O código deve ser compartilhado na aba Code da competição depois do prazo.
+Placar: o privado usa cerca de 50% das imagens do teste (mensagem da própria página:
+"approximately 50% of the test data"), ou seja, cerca de 5.000 imagens. Cada
+imagem vale ~0.0002 de acurácia, então diferenças de 0.0002 são 1 imagem.
+
+
+2. OS DADOS
+-----------
+- train.csv: 60.000 linhas (colunas label e pixel0 a pixel783).
+- test.csv: 10.000 imagens (ids a partir de 100000). O envio é um CSV id,label.
+- Cada modelo foi treinado em 55.000 imagens, com 5.000 de holdout (12 folds
+  estratificados, StratifiedKFold(12, shuffle=True, random_state=42); semente de cada
+  modelo = 1000 x versão + fold). O holdout deu a "val" de cada modelo e permitiu
+  comparar receitas sem usar o placar público.
+
+
+3. VERSÕES E SCORES
+-------------------
+Scores lidos na aba Submissions (06/12/2026). O
+privado só apareceu depois do encerramento. Todos os 6 envios têm os dois scores.
+
+| Envio | O que foi | Público | Privado |
+|---|---|---|---|
+| submission_v1.csv | ResNet-18 + random erasing, TTA flip | 0.95240 | 0.95820 |
+| Version 1 (notebook) | ens5: 1 WRN-28-10 + 2 WRN-16-8 + 2 ResNet-18, TTA flip | 0.96040 | 0.96320 |
+| Version 2 (notebook) | ens7: 3 WRN-28-10 + 2 WRN-16-8 + 2 ResNet-18, TTA flip (FINAL) | 0.96200 | 0.96440 |
+| Version 2 (notebook) | ens7, TTA flip+8 (NÃO selecionado) | 0.96180 | **0.96520** |
+| submission_ens11_all_flip.csv | ens11 = ens7 + 4 WRN-28-10 novos, TTA flip | 0.96180 | 0.96400 |
+| submission_ens11_all_flip8.csv | ens11, TTA flip+8 (FINAL) | 0.96180 | 0.96460 |
+
+Total: 6 envios.
+ENVIOS FINAIS SELECIONADOS: ens11 flip+8 (aposta com mais modelos e o TTA que a
+validação favoreceu) e ens7 flip (o de melhor público; aposta diferente, como
+proteção). O placar final usou o melhor dos dois: 0.96460 (ens11 flip+8).
+
+O ENVIO QUE FICOU DE FORA: o ens7 com TTA flip+8 fez 0.96520 no privado, o MELHOR
+de todos os envios (+0.00060 sobre o final vencedor = cerca de 3 imagens; +0.00120
+sobre o 2º colocado, 0.96400). Não foi selecionado porque ficou
+desmarcado, para ter mais opções distintas entre os finais (ens11 e ens7 em vez de
+duas variações do ens7). Como os 2 finais escolhidos já superaram o 2º lugar
+(0.96460 e 0.96440 contra 0.96400), a decisão não custou a vitória, mas deixou
+cerca de 3 imagens na mesa. As diferenças entre os quatro envios de ens7/ens11
+(0.96400 a 0.96520) são de 1 a 6 imagens, no nível do ruído; o que dá para dizer é
+que todos ficaram iguais ou acima do 2º colocado (o ens11 flip, 0.96400, empata
+com ele).
+Ordem no privado: ens7 flip+8 0.96520 > ens11 flip+8 0.96460 > ens7 flip 0.96440 >
+ens11 flip 0.96400 > ens5 0.96320 > ResNet-18 0.95820. Em ens7 e em ens11, o TTA
+flip+8 ficou à frente do flip (+0.00080 e +0.00060), como a validação indicava,
+e o público não mostrava isso (0.96180 contra 0.96200 e 0.96180 empatados).
+Ganho do ensemble no privado: 0.95820 -> 0.96320 (+0.0050, ens5) -> 0.96440
+(+0.0012, ens7, flip).
+
+RESULTADO FINAL (leaderboard privado, em 06/12/2026):
+- 1º lugar: 0.96460 (6 envios). Subiu uma posição em relação ao público.
+- 2º lugar: 0.96400 (17 envios). Caiu uma posição: era o líder do público
+  (0.96200, enviado antes do meu empate).
+- 3º lugar: 0.95920. 4º lugar: 0.95300. Total: 7 participantes; posição final 1/7.
+- A margem sobre o 2º foi de 0.0006, ou seja, cerca de 3 imagens em ~5.000 (conta
+  feita, não lida da página).
+- O 0.96460 foi o ens11 flip+8; o outro final (ens7 flip) fez 0.96440. Os dois
+  superaram o 2º colocado (0.96400).
+- O privado (0.96440 a 0.96520) ficou acima de todos os meus públicos (máximo
+  0.96200).
+  Os dois conjuntos são metades diferentes do teste; o que decidiu foi o privado.
+- No público estávamos empatados com o líder (0.96200) e atrás dele, porque ele
+  enviou primeiro. A diferença de 1 imagem no público entre ens7 e ens11 era
+  ruído, e por isso os finais foram escolhidos pela qualidade esperada, não pelo
+  público.
+- No público, ens7 flip (0.96200) ficou 1 imagem à frente do ens7 flip+8 (0.96180).
+  No privado a ordem se inverteu: flip+8 0.96520 contra flip 0.96440 (+4 imagens).
+  A validação interna dos modelos já preferia o flip+8, e o privado acompanhou a
+  validação, não o público (com a ressalva de que 4 imagens são pouco).
+
+Ganhos no público: 0.95240 (um ResNet) -> 0.96040 (+0.0080, ensemble de 5) ->
+0.96200 (+0.0016, ensemble de 7). O ensemble de 11 ficou 1 imagem abaixo no público
+(0.96180), dentro do ruído.
+
+
+4. DESAFIOS
+-----------
+- Validação do treino otimista: a val dos modelos (holdout de 5.000) ficou cerca de
+  1,5 ponto percentual acima do público. Servia para comparar receitas, não para
+  prever a nota (valor aproximado, anotado na época).
+- Fila do commit: o commit da rodada 3 ficou em "Queued" por horas (de cerca de 14h
+  até as 19h de 05/12; era o único evento ativo e o acelerador era só GPU T4 x2,
+  sem estimativa de espera). Solução: cancelar o
+  commit e rodar a mesma célula na sessão interativa. Cuidados da sessão
+  interativa: limite de 12 h, e os arquivos de /kaggle/working somem ao parar, por
+  isso o download antes de encerrar.
+- Prazo do treino: o guarda de prazo no script pula um modelo que não termine
+  antes do limite. O prazo foi ajustado de 23:45 para 00:45 antes de rodar (porque
+  havia tempo até 02h), e a célula foi reiniciada duas vezes (00:45 -> 01:05 ->
+  01:20) porque a estimativa de 1,6 a 1,7 min por época deixava o 2º modelo de cada
+  GPU no limite. O 3º modelo de cada GPU foi pulado pelo guarda, como previsto.
+- Erros corrigidos: (1) a 1ª célula da rodada 3 usava uma receita mais fraca
+  (80 épocas, pad 4), corrigida ao reutilizar exatamente o código da Version 2;
+  (2) pseudo-labeling (treinar com as previsões do teste) foi cogitado, mas as
+  regras proíbem ("Train only on train.csv"); a ideia foi descartada. Lição:
+  avaliar cada ideia contra as regras antes de testá-la.
+- Estimar a chance de vitória: as estimativas eram palpites sobre um empate
+  técnico; o resultado dependia de poucas imagens do privado.
+
+
+5. APRENDIZADOS
+---------------
+- Para esta tarefa, o que mais rendeu foi montar um ensemble de CNNs diferentes
+  (WRN-28-10, WRN-16-8, ResNet-18) com receita estável, e não procurar uma
+  arquitetura nova no último dia.
+- Não alterar a receita comprovada na última rodada: mais modelos iguais, com
+  folds e sementes diferentes, e não novas ideias sem tempo de validar.
+- Ter um holdout por modelo e um registro (json) de cada um permitiu medir cada
+  modelo sem olhar o placar público.
+- TTA (flip e deslocamentos de pixels) deu ganho de +0.002 a +0.003 na val de cada
+  modelo novo (ex.: 0.9624 -> 0.9654). Média dos 4 modelos novos: 0.9609 (flip),
+  0.9620 (flip+4), 0.9619 (flip+8).
+- Escolher os finais pela qualidade esperada e por diversidade (ens11 e ens7), e
+  não pelo placar público: o público é uma metade do teste, e a diferença entre
+  as duas escolhas era de 1 imagem. O privado confirmou a decisão (vitória).
+- Lição sobre os finais: o envio melhor no privado (ens7 flip+8, 0.96520) ficou
+  desmarcado porque quisemos mais opções diferentes. Entre duas variações de TTA
+  do mesmo ensemble, valia seguir a validação (que favorecia o flip+8) em vez do
+  público (1 imagem de diferença). Mais modelos (ens11) também não garantiu mais
+  acurácia no privado: 11 modelos 0.96460 contra 7 modelos 0.96520 (flip+8),
+  diferença de 3 imagens, no nível do ruído.
+- Ajustar o envio ao placar público (variar peso ou TTA só para subir 1 imagem) é
+  overfitting do público; e descobrir rótulos do teste por tentativa e erro
+  violaria o Honor Code. Não foi feito.
+- Atenção às regras desde o início: pseudo-labeling, pré-treino e dados externos
+  podem ser vedados ou exigir declaração.
+- Em competições com data final e GPU compartilhada, a fila pode ser longa:
+  começar a rodada longa mais cedo e ter um plano B (sessão interativa).
+- Sessão interativa: quando um commit demora, a mesma célula pode rodar nela,
+  desde que se baixe os arquivos antes de parar a sessão.
+
+
+6. CÓDIGO PRINCIPAL (resumo)
+----------------------------
+Dados: X = pixel0..783 / 255, normalizado pela média e desvio do treino (fundo
+BG); 12 folds estratificados.
+Arquiteturas (PyTorch): ResNet-18 e WRN pré-ativação (WRN-28-10 com 36,5 milhões de
+parâmetros e WRN-16-8), treinadas do zero.
+Receita de treino (por modelo): SGD com Nesterov, lr 0.1, weight decay 5e-4, batch
+128, OneCycleLR (pct_start 0.15), label smoothing 0.1, 100 épocas, AMP fp16 e
+channels_last.
+Augmentation na GPU: flip horizontal, recorte aleatório (padding 2 com o fundo) e
+random erasing (p=0.5).
+Execução em paralelo: 1 processo por GPU (CUDA_VISIBLE_DEVICES), cada um treinando
+2 modelos em sequência; cada WRN-28-10 levou 148 a 152 minutos; guarda de prazo:
+pula o modelo se (agora + estimativa x 1.03 + 600 s) > prazo.
+TTA (média das probabilidades das visões): flip = imagem + espelho (2 visões);
+flip+4 = 5 deslocamentos de 1 pixel (centro, cima, baixo, esquerda, direita), cada
+um também espelhado (10 visões); flip+8 = os 9 deslocamentos de 1 pixel (grade 3x3),
+cada um também espelhado (18 visões).
+Augmentation (detalhe do código): flip com p=0.5; recorte com padding 2 (deslocamento
+de 0 a 4 pixels) preenchido com o fundo; random erasing com p=0.5, retângulo de 2%
+a 40% da imagem, proporção entre 0,3 e 3,33, preenchido com ruído gaussiano.
+Ensemble: média igual das probabilidades de cada modelo, por exemplo
+    P_ens11 = (7 * P_ens7 + soma(P_novos)) / (7 + n)
+e rótulo = argmax. Concordância com o ens7 antes de enviar: 0.9902 (flip) e
+0.9907 (flip+8); mudou 38 imagens (flip) e 33 (flip+8) do teste de 10.000.
+
+Modelos novos da rodada 3 (holdout de 5.000 por modelo, valores reais do log):
+| Modelo | val | flip | flip+4 | flip+8 | Tempo |
+|---|---|---|---|---|---|
+| wrn28_10_f6 | 0.9624 | 0.9648 | 0.9656 | 0.9654 | 148,2 min |
+| wrn28_10_f9 | 0.9626 | 0.9628 | 0.9644 | 0.9644 | 148,3 min |
+| wrn28_10_f8 | 0.9554 | 0.9580 | 0.9582 | 0.9580 | 152,2 min |
+| wrn28_10_f10 | 0.9576 | 0.9580 | 0.9600 | 0.9598 | 152,1 min |
+Média dos 4: flip 0.9609 | flip+4 0.9620 | flip+8 0.9619. Tempo total da rodada:
+314 min (início 05/12 19:13, Brasília). Os modelos wrn28_10_f11 e wrn28_10_f6_s2
+foram pulados pelo guarda de prazo.
+
+
+7. PENDÊNCIAS E IDEIAS
+----------------------
+Pendências:
+- [feito] Quick Save do notebook da sessão interativa (tem a rodada 3).
+- [feito em 06/12/2026] Notebook tornado público (exigido pelas regras: código na
+  aba Code). Cuidados usados: não clicar em "Update" no Input (o ícone de relógio
+  vermelho aparece porque a saída da Version 2 foi substituída pela versão nova;
+  atualizar quebraria a busca do arquivo probs_test_ens7_flip.npy); célula
+  markdown no topo (texto em Notebook_Intro_Cell.md); Quick Save; Share > Public.
+- [feito] Tópico publicado na aba Discussion. O texto, em inglês, está em
+  Discussion_Post.md (a 1ª linha, "Título:", é o título; o resto é o corpo, em
+  markdown). Provavelmente não participarei da apresentação de 5 minutos, então
+  o post é a apresentação oficial da solução.
+- [feito] Privados que faltavam na tabela da seção 3 (lidos da aba Submissions).
+
+SITUAÇÃO: COMPETIÇÃO ENCERRADA (06/12/2026). 1º lugar de 7, acurácia privada
+0.96460 (2º: 0.96400).
+
+Ideias para uma próxima tentativa (não testadas):
+- Começar as rodadas longas mais cedo, para sobrar tempo e não depender da fila.
+- Treinar os modelos finais em todas as 60.000 imagens (aqui 5.000 ficavam fora de
+  cada modelo como holdout).
+- Usar uma validação comum a todos os modelos, para poder pesar o ensemble.
+- Mais diversidade (arquiteturas e augmentations diferentes) em vez de repetir a
+  mesma arquitetura.

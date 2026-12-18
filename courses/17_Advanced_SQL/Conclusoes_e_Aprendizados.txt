@@ -1,0 +1,248 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "ADVANCED SQL" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 07/12/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: SQL (dialeto do Google BigQuery), Python,
+biblioteca google-cloud-bigquery, pandas
+
+Objetivo do processo:
+  aprender recursos avançados de SQL.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (4 lições):
+  1. JOINs and UNIONs
+  2. Analytic Functions
+  3. Nested and Repeated Data
+  4. Writing Efficient Queries
+
+Observação: em quase todas as questões o registro tem só a saída, sem a mensagem do
+check(). O curso foi concluído até a mensagem final ("Congratulations!").
+
+---------------------------------------------------------------------
+LIÇÃO 1 - JOINS AND UNIONS
+---------------------------------------------------------------------
+Dados: Stack Overflow (bigquery-public-data.stackoverflow).
+- Q1: tempo até a primeira resposta, perguntas de janeiro de 2018. Com INNER
+  JOIN vinham 134.719 perguntas e "100% respondidas". Com LEFT JOIN: 161.656
+  perguntas, 83,3% respondidas.
+- Q2: primeira pergunta e primeira resposta de cada usuário: FULL JOIN.
+- Q3: usuários cadastrados em janeiro de 2019 e quando começaram a participar.
+  Tabela users + dois LEFT JOINs. Há quem só tenha postado em 2020 e quem
+  nunca postou (datas vazias).
+- Q4: usuários distintos que postaram em 01/01/2019: UNION DISTINCT entre
+  perguntas e respostas.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - ANALYTIC FUNCTIONS
+---------------------------------------------------------------------
+Dados: corridas de táxi de Chicago (chicago_taxi_trips.taxi_trips).
+- Q1: média móvel de 7 dias das corridas diárias, de janeiro a março de 2016:
+  AVG() OVER (ORDER BY trip_date ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING).
+  Exemplo: 31/03/2016 = 98.976,25 (janela de só 4 dias, por ser a ponta).
+- Q2: número de ordem de cada corrida por área, em 03/10/2013: RANK() com
+  PARTITION BY pickup_community_area. Os empates apareceram (1, 1, 3, 3).
+- Q3: intervalo, em minutos, entre uma corrida e a anterior do mesmo táxi:
+  LAG(). Check confirmado ("Correct").
+
+---------------------------------------------------------------------
+LIÇÃO 3 - NESTED AND REPEATED DATA
+---------------------------------------------------------------------
+Dados: repositórios do GitHub (bigquery-public-data.github_repos).
+- Q1: quem mais fez commits em 2016 (na amostra sample_commits):
+    Greg Kroah-Hartman ....... 3.545
+    David S. Miller .......... 3.120
+    TensorFlower Gardener .... 2.449
+    Linus Torvalds ........... 2.424
+    Benjamin Pasero .......... 1.127
+- Q2: o UNNEST de uma tabela de exemplo com 3 repositórios gera 6 linhas
+  (3 + 2 + 1 linguagens).
+- Q3: linguagens presentes em mais repositórios:
+    JavaScript ............... 1.099.966
+    CSS ........................ 807.826
+    HTML ....................... 777.433
+    Shell ...................... 640.886
+    Python ..................... 550.905
+- Q4: linguagens do repositório polyrabbit/polyglot, por tamanho em bytes. No
+  topo: Lasso (834.726), C (819.142), Mercury (709.952).
+
+---------------------------------------------------------------------
+LIÇÃO 4 - WRITING EFFICIENT QUERIES
+---------------------------------------------------------------------
+Exercícios conceituais, sem consultas executadas.
+- Q1: entre três consultas, a que mais vale otimizar é a 3 (localização GPS
+  das fantasias): muitos dados e execução frequente. A explicação oficial põe
+  a 1 (expedição) em segundo lugar.
+- Q2: como acelerar a busca da última localização das fantasias de um dono:
+  filtrar pelo dono PRIMEIRO, e só então juntar com as localizações e calcular
+  o horário mais recente (solução oficial).
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+Não houve erros de execução. Os desafios foram sobre os dados e os enunciados.
+
+1. WHERE que anula o FULL JOIN (Lição 1, Q2)
+   - Sintoma: a consulta do enunciado deveria manter quem só perguntou ou só
+     respondeu, mas não mantém.
+   - Causa: o WHERE exige datas das duas tabelas, e as linhas sem par têm
+     NULL de um lado.
+   - Solução: na questão, mudar só o JOIN, como pedido. Em uso real, filtrar
+     cada tabela antes de juntar (subconsultas ou CTEs).
+
+2. Tempo de resposta negativo (Lição 1, Q1)
+   - Sintoma: -132.444.692 segundos (uma resposta anos antes da pergunta).
+   - Causa provável (não verificada): junção de perguntas duplicadas no site.
+
+3. Intervalos negativos entre corridas (Lição 2, Q3)
+   - Sintoma: prev_break de -30 e -15 minutos.
+   - Causa: linhas com o mesmo início e fim para o mesmo táxi, aparentes
+     duplicatas, e horários arredondados de 15 em 15 minutos.
+
+4. Resultado fora de ordem (Lição 2, Q1)
+   - Causa: o ORDER BY dentro da CTE não garante a ordem do resultado final.
+   - Solução para gráficos: ordenar por trip_date no fim.
+
+5. Imagem e consulta ausentes no texto do enunciado (Lição 3, Q2)
+   - Os dados não estavam no texto; resolvido com um print.
+
+6. Erro de digitação no enunciado (Lição 1, Q3)
+   - a_creation_date é a primeira RESPOSTA, e não a primeira pergunta.
+
+7. Avisos nos notebooks
+   - Os três filtros de aviso (BigQuery Storage, RuntimeWarning do pandas e
+     FutureWarning do learntools) foram rodados no início das lições, e nenhum
+     aviso apareceu nas saídas.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+JOINS E UNIONS
+- INNER, LEFT, RIGHT e FULL JOIN; vários JOINs na mesma consulta.
+- UNION ALL (mantém repetidos) e UNION DISTINCT (remove). No BigQuery, é
+  obrigatório escrever um dos dois.
+- EXTRACT(DATE FROM timestamp) ou DATE(timestamp) para comparar só o dia.
+- Filtrar um intervalo com >= início e < dia seguinte ao fim.
+
+FUNÇÕES ANALÍTICAS
+- função OVER (PARTITION BY ... ORDER BY ... ROWS BETWEEN ... AND ...).
+- Agregação em janela: AVG(), SUM(), COUNT(), MIN(), MAX().
+- Numeração: RANK() (1,1,3), DENSE_RANK() (1,1,2), ROW_NUMBER() (1,2,3).
+- Navegação: LAG() (linha anterior) e LEAD() (linha seguinte).
+- TIMESTAMP_DIFF(fim, início, MINUTE ou SECOND).
+
+DADOS ANINHADOS E REPETIDOS
+- Esquema: type 'RECORD' = aninhado (STRUCT); mode 'REPEATED' = repetido
+  (ARRAY).
+- Aninhado: coluna.campo.
+- Repetido: FROM tabela, UNNEST(coluna) AS item.
+- Os dois juntos: UNNEST primeiro, depois item.campo.
+
+EFICIÊNCIA
+- Selecionar só as colunas necessárias.
+- Reduzir linhas o quanto antes, principalmente antes de um JOIN.
+- Evitar JOINs de muitos para muitos.
+- Priorizar a otimização do que lê muitos dados e roda muitas vezes.
+- Os bancos têm planejadores de consulta (query planners), mas não dá para
+  contar com eles para consertar uma consulta mal escrita.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+No Intro to SQL você aprendeu a pedir dados. Aqui aprendeu a fazer perguntas
+mais difíceis: juntar tabelas sem perder linhas, comparar cada linha com as
+vizinhas, abrir colunas que guardam listas e escrever consultas que gastam
+menos. Foi o último dos 17 cursos.
+
+---------------------------------------------------------------------
+AS IDEIAS PRINCIPAIS
+---------------------------------------------------------------------
+1) JOIN é uma lista de convidados: quem fica de fora?
+   - INNER: só quem tem par.
+   - LEFT: todos da esquerda, com ou sem par.
+   - FULL: todo mundo.
+   Trocar INNER por LEFT revelou quase 27 mil perguntas sem resposta que
+   estavam escondidas.
+
+2) JOIN junta lado a lado; UNION empilha.
+
+3) Função analítica é olhar para os lados sem juntar a fila. O GROUP BY
+   transforma muitas linhas em uma; o OVER calcula e mantém todas.
+
+       AVG(num_trips) OVER (ORDER BY trip_date
+                            ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING)
+
+   Em português: "a média deste dia com os 3 antes e os 3 depois".
+
+4) Dado repetido é uma sacola dentro da célula. O UNNEST esvazia a sacola,
+   uma linha por item:
+
+       FROM `bigquery-public-data.github_repos.languages`,
+           UNNEST(language) AS l
+
+5) Consulta eficiente é separar antes de procurar: primeiro as fantasias
+   daquele dono, depois a última localização delas.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Um WHERE sobre a tabela "de fora" pode transformar LEFT ou FULL em INNER.
+- Comparar timestamp com '2019-01-01' pega só a meia-noite; use DATE().
+- ROWS conta linhas, não dias: se faltar uma data, a janela estica.
+- Dois LEFT JOINs a partir do mesmo usuário multiplicam as linhas: não afeta
+  MIN, mas estraga COUNT e SUM.
+- No BigQuery, uma agregação usada depois precisa de apelido. Na consulta
+  original da Lição 4, MAX(Timestamp) sem AS não poderia ser chamado de
+  ls.Timestamp.
+- Número negativo onde não deveria existir: olhe os dados.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Descobri que 83% das perguntas de janeiro de 2018 no Stack Overflow foram
+  respondidas.
+- Calculei a média móvel diária de corridas de táxi em Chicago e o intervalo
+  de cada motorista entre uma corrida e outra.
+- Encontrei Greg Kroah-Hartman como quem mais fez commits em 2016 na amostra
+  do GitHub, e JavaScript como a linguagem presente em mais repositórios.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. LEFT JOIN quando não posso perder linhas da primeira tabela.
+2. OVER (PARTITION BY ... ORDER BY ...) calcula sem agrupar.
+3. LAG olha para trás; LEAD, para a frente.
+4. Lista dentro da célula pede UNNEST; campo dentro da coluna pede ponto.
+5. Ler menos dados: menos colunas e filtro cedo.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Praticar com os datasets públicos do BigQuery, como sugere o curso.
+- Ideia para treinar: refazer a consulta das fantasias com ROW_NUMBER(),
+  juntando a Lição 2 com a Lição 4 (não foi feito no curso).
+- Com os 17 cursos concluídos: tornar públicos os melhores notebooks e seguir
+  praticando em competições.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

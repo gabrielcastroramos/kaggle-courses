@@ -1,0 +1,164 @@
+=====================================================================
+COMPETIÇÃO "SPACESHIP TITANIC" (KAGGLE)
+=====================================================================
+
+Data: 26/11/2026
+Tipo: Getting Started (competição oficial de treinamento)
+Link: https://www.kaggle.com/competitions/spaceship-titanic
+Notebook: Getting Started with Spaceship Titanic
+Ponto de partida: curso 04, Pandas (com o que foi visto no curso 03,
+Intro to Machine Learning)
+
+
+---------------------------------------------------------------------
+O DESAFIO
+---------------------------------------------------------------------
+Prever quais passageiros foram transportados para outra dimensão.
+- Alvo: Transported (True/False). É um problema de classificação.
+- Métrica: acurácia, a proporção de acertos. Quanto MAIOR, melhor.
+
+
+---------------------------------------------------------------------
+OS DADOS
+---------------------------------------------------------------------
+Colunas numéricas: Age, RoomService, FoodCourt, ShoppingMall, Spa, VRDeck.
+Texto ou categorias: HomePlanet, CryoSleep, Cabin, Destination, VIP, Name.
+
+Valores ausentes no train.csv:
+    PassengerId       0        RoomService     181
+    HomePlanet      201        FoodCourt       183
+    CryoSleep       217        ShoppingMall    208
+    Cabin           199        Spa             183
+    Destination     182        VRDeck          188
+    Age             179        Name            200
+    VIP             203        Transported       0
+
+
+---------------------------------------------------------------------
+AS TRÊS VERSÕES
+---------------------------------------------------------------------
+Todas usaram Random Forest (random_state=1). Os vazios das colunas
+numéricas foram preenchidos com a mediana do treino.
+
+VERSION 1 - o modelo simples
+  - 6 colunas numéricas.
+  - Validação: 0,7866. Public Score: 0.79705.
+
+VERSION 2 - categorias e árvores limitadas
+  - Acrescentou HomePlanet, CryoSleep, Destination e VIP (get_dummies).
+  - Sem limite de profundidade, a validação ficou em 0,7870 (empate).
+  - Teste de max_depth:
+        5      -> 0,7654
+        8      -> 0,7962
+        10     -> 0,8004   (escolhido)
+        12     -> 0,8004
+        15     -> 0,7916
+        None   -> 0,7870
+  - 271 previsões diferentes das da Version 1.
+  - Public Score: 0.79214.
+
+VERSION 3 - novas features
+  - Acrescentou o gasto total (TotalSpend) e, a partir de Cabin, o convés
+    (Deck) e o lado (Side).
+  - max_depth=10.
+  - Public Score: 0.79401.
+
+
+---------------------------------------------------------------------
+COMPARAÇÃO
+---------------------------------------------------------------------
+  Versão   Validação (1 divisão)   Validação cruzada   Public Score
+  V1            0,7866                 0,7866            0.79705
+  V2            0,8004                 0,7967            0.79214
+  V3          não medida               0,7978            0.79401
+
+Melhor resultado: VERSION 1, com 0.79705.
+
+
+---------------------------------------------------------------------
+DESAFIOS
+---------------------------------------------------------------------
+1. Acrescentar categorias não mudou quase nada (0,7866 -> 0,7870).
+   - Hipótese (não testada): parte da informação já estava nos gastos, e as
+     árvores sem limite memorizavam o treino.
+
+2. A Version 2 foi melhor na validação e pior na competição.
+   - A expectativa era superar a Version 1, e isso não aconteceu.
+   - Explicação provável: uma única divisão dos dados depende de sorte, e
+     escolher o melhor entre seis valores favorece aquele sorteio.
+
+3. Mesmo com validação cruzada, a ordem local (V3 > V2 > V1) não se repetiu
+   na pontuação pública (V1 > V3 > V2).
+
+
+---------------------------------------------------------------------
+APRENDIZADOS
+---------------------------------------------------------------------
+- Modelo mais complexo nem sempre é melhor.
+- Ganho na validação é um indício, não uma garantia.
+- Diferenças pequenas (aqui, cerca de 0,5 ponto) podem ser apenas ruído.
+- A validação cruzada (várias divisões e a média) é mais prudente que uma
+  única divisão, mas também pode errar.
+- Primeiro se faz um modelo simples, que vira a referência; depois se muda
+  uma coisa de cada vez e se compara.
+- O teste precisa receber o mesmo tratamento do treino: as mesmas medianas e
+  as mesmas colunas (reindex).
+- Com get_dummies, categorias viram colunas de sim ou não.
+
+
+---------------------------------------------------------------------
+CÓDIGO PRINCIPAL (VERSION 3)
+---------------------------------------------------------------------
+Reúne os trechos usados no notebook:
+
+    import pandas as pd
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import cross_val_score
+
+    train = pd.read_csv('/kaggle/input/competitions/spaceship-titanic/train.csv')
+    test = pd.read_csv('/kaggle/input/competitions/spaceship-titanic/test.csv')
+
+    features = ['Age', 'RoomService', 'FoodCourt', 'ShoppingMall', 'Spa', 'VRDeck']
+    cat_features = ['HomePlanet', 'CryoSleep', 'Destination', 'VIP']
+    medians = train[features].median()
+    y = train.Transported
+
+    def prepare(df):
+        numbers = df[features].fillna(medians)
+        categories = pd.get_dummies(df[cat_features].astype(str))
+        return pd.concat([numbers, categories], axis=1)
+
+    def prepare3(df):
+        X = prepare(df)
+        X['TotalSpend'] = df[['RoomService', 'FoodCourt', 'ShoppingMall',
+                              'Spa', 'VRDeck']].sum(axis=1)
+        cabin = df.Cabin.str.split('/')
+        extra = pd.get_dummies(pd.DataFrame({'Deck': cabin.str[0],
+                                             'Side': cabin.str[2]}))
+        return pd.concat([X, extra], axis=1)
+
+    X3 = prepare3(train)
+    model = RandomForestClassifier(max_depth=10, random_state=1)
+    print(cross_val_score(model, X3, y, cv=5).mean())
+
+    model.fit(X3, y)
+    test_X3 = prepare3(test).reindex(columns=X3.columns, fill_value=0)
+    predictions = model.predict(test_X3)
+
+    output = pd.DataFrame({'PassengerId': test.PassengerId,
+                           'Transported': predictions})
+    output.to_csv('submission.csv', index=False)
+
+
+---------------------------------------------------------------------
+IDEIAS PARA UMA PRÓXIMA TENTATIVA
+---------------------------------------------------------------------
+- Voltar depois do curso Intermediate Machine Learning.
+- Tratar melhor os valores ausentes.
+- Experimentar outro algoritmo, como o XGBoost.
+- Investigar a relação entre CryoSleep e os gastos.
+- Meta: superar 0.79705.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

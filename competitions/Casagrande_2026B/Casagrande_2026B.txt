@@ -1,0 +1,181 @@
+CASAGRANDE 2026B - ENTRENAR UN TRANSFORMER nanoGPT (casagrande-2026-b)
+======================================================================
+
+RESULTADO FINAL: 1º LUGAR DE 17 PARTICIPANTES. Score 92.24462 (de 1 a 100, MAIOR é
+melhor). 2º colocado: 87.88379. 3º colocado: 87.42662. Margem de 4.36 pontos.
+Objetivo (vencer) cumprido.
+
+Datas: meu trabalho de 06 a 08/12/2026. A competição durou de 25/11 a 08/12/2026
+(13 dias; fechou às 08:59:59). Participação final: 22 inscritos (entrants), 17
+participantes, 17 equipes e 124 envios.
+Tipo: competição Community do Kaggle (organizador "Leandroide", texto em espanhol,
+aparenta ser exercício de uma turma, mas é aberta ao público; não dá medalha).
+Link: https://www.kaggle.com/competitions/casagrande-2026-b/overview
+Notebooks:
+- "Casagrande 2026B - NanoGPT Night Search" (principal: gerou os 2 envios finais).
+  A Version 1 é o commit da noite (357 runs; envio v20).
+- "Casagrande 2026B - NanoGPT Efficiency Sweep" (história das buscas até o v19).
+Envio: CSV de UMA linha, enviado manualmente. 21 envios no total.
+Ponto de partida: depois do curso 16 (Intro to AI Ethics). Chance estimada na
+avaliação inicial: 30% a 35% (estimativa, não resultado).
+
+Arquivos nesta pasta:
+- este registro;
+- night_search.py e final_cell.py (código das células que geraram os envios finais);
+- Discussion_Post.md e Notebook_Intro_Cell.md.
+(Os logs das buscas e os CSVs enviados ficam fora do repositório.)
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Treinar do zero um nanoGPT (transformer decoder) que prevê o próximo CARACTERE do
+livro "A la costa", de Luis Alfredo Martínez (371.449 caracteres, vocabulário de 87;
+90% treino e 10% validação, a validação são os últimos 10% do livro).
+Pontuação (de 1 a 100, MAIOR é melhor), calculada das métricas da run informadas no
+CSV: qualidade (perplexity baixa), eficiência (menos parâmetros, mais tokens por
+segundo, menos tempo/tokens) e regularização (gap val - treino baixo). O placar usa
+as mesmas linhas no público e no privado.
+Regras observadas:
+- Exatamente 1 linha por envio (o de 578 linhas foi recusado).
+- 19 envios por dia e 2 envios selecionáveis para o placar final.
+- Colunas do submission.csv do notebook inicial, com id=1.
+- Os valores são medidos pela própria célula e informados no CSV (autodeclarados).
+  Todas as linhas enviadas são medições reais de runs. Nenhum número foi escrito à
+  mão (alguns CSVs foram gerados a partir da linha real do log).
+
+
+2. OS DADOS
+-----------
+Um único arquivo, "A la Costa Luis A. Martinez_djvu.txt" (379.010 bytes, CC0), o mesmo
+que o notebook baixa do archive.org. Caracteres únicos ordenados, texto codificado em
+um tensor, 90% treino e 10% validação. O texto tem lixo de OCR.
+Referência do notebook inicial (exemplo em CPU): 50 iterações, 2.711.895 parâmetros,
+perplexity 11.87.
+
+
+3. VERSÕES E SCORES
+-------------------
+Marcos (todos os scores reais, lidos na aba Submissions):
+
+| Envio | Arquivo | O que mudou | ppl | gap | params | tokens | Score |
+|---|---|---|---|---|---|---|---|
+| v1 | sub_balanced.csv | primeiro envio | 4.266 | 0.116 | 283.776 | 24,6 M | 86.65376 |
+| v6 | s6_lowgap.csv | menor gap; assumiu o 1º lugar | 4.361 | 0.083 | 859.040 | 9,8 M | 87.99702 |
+| v11 | r2_1.csv | modelo largo e raso, poucos tokens | 4.418 | 0.086 | 1.625.344 | 2,46 M | 89.77164 |
+| v12 | r3b_1.csv | feed-forward 6x | 4.387 | 0.089 | 2.150.656 | 2,46 M | 89.84687 |
+| v15 | e_rope.csv | RoPE | 4.298 | 0.102 | 2.126.080 | 2,46 M | 90.01132 |
+| v17 | s4_1.csv | Muon + RoPE + ReLU² + QK-norm + bigram | 4.083 | 0.112 | 3.568.192 | 0,92 M | 91.92202 |
+| v19 | s5_1.csv | momentum 0.9, 5 cabeças | 3.968 | 0.129 | 3.568.192 | 1,00 M | 92.13812 |
+| v20 | s6_1_commit.csv | commit da noite (semente 61406) | 3.918 | 0.136 | 3.561.472 | 1,00 M | 92.22884 |
+| v21 | s7_best.csv | célula final da manhã (FINAL) | 3.921 | 0.133 | 3.998.912 | 1,00 M | 92.24462 |
+
+Demais envios:
+- Calibração: v2 86.14822, v3 85.05994, v4 82.93760, v5 83.69104, v7 83.65620.
+- Validação da lei: v8 87.78025, v9 85.64434, v10 86.30612.
+- Sondas: v13 (tok/s 135.627) 89.50423; v14 (5,0 M parâmetros) 89.53117; v16
+  (tok/s 109 mil) 89.99310; v18 (3 camadas, tok/s 72.540) 90.19970.
+
+Evolução do líder: antes dos meus envios, 87.25026. Previsto x real nos 2 finais:
+92.22886 x 92.22884 e 92.24463 x 92.24462.
+
+
+4. A FÓRMULA DO PLACAR (reconstruída pelos envios; não é oficial)
+------------------------------------------------------------------
+1ª aproximação (06/12): regressão com 4 coeficientes,
+  score ~ 126.68 - 3.34*ppl - 10.08*gap - 1.446*ln(tokens), erro 0.004.
+Forma final (07/12), que reproduz os envios com erro de até 0.00002:
+
+  score = 40*clip((15 - ppl)/12)
+        + 30*clip(1 - gap/3)
+        + 10*clip((1.5e9 - params)/(1.5e9 - 1e6))
+        + 10*clip(ln(1e8/max(tokens, 1e6))/ln(1000))
+        + 10   (tok/s no teto)
+
+clip = recorte entre 0 e 1. A divisão da constante entre os dois últimos termos não é
+identificável de fora. Cada metade de tokens vale +1.0 ponto, até o piso de 1 M.
+Parâmetros quase não pesam (0.0067 por milhão). tok/s: livre a partir de ~108 mil
+(validado); com 72.540 perdeu 1.85 ponto; a curva entre os dois não é conhecida.
+
+
+5. COMO FOI FEITO
+-----------------
+- Busca 1 (~90 min): 578 runs variadas, usadas como "cardápio" para os envios.
+- Calibração e validação: perfis bem diferentes, regressão, e 3 envios com a
+  previsão escrita antes (acertaram em 0.05).
+- Buscas 2 e 3: evolução guiada pelo score previsto (281 e 216 runs); chegaram a um
+  modelo largo e raso (E256, 2 camadas, FFN 6x), teto de ~89.85.
+- Sondas (v13, v14) e fórmula exata.
+- Teste curto de ideias modernas (1 semente cada, 2,46 M tokens):
+  base 89.817; +RoPE 90.011; +ReLU² 89.739; +QK-norm e zero-init 89.787;
+  +Muon 89.461 (ppl cai de 4.40 para 4.09, gap sobe de 0.088 para 0.228);
+  tudo junto 89.993 (ppl 3.92, gap 0.229).
+- Busca 4 (312 runs): converter a vantagem do Muon em MENOS tokens. Salto para ~92.
+- Busca 5 (329 runs): ajuste fino em volta da receita (momentum 0.9, RMSNorm).
+- Noite: commit com busca local e muitas sementes nas melhores configs (amostragem de
+  Thompson), 357 runs; e sessão interativa paralela (207 runs; perdida).
+- Manhã: célula final de ~12 min, repetindo as melhores sementes e testando novas.
+Total: mais de 2.000 runs reais registradas em log; cerca de 7 h de GPU T4
+(estimativa somando as etapas).
+
+
+6. CONFIGURAÇÕES FINAIS
+-----------------------
+v21 (a que valeu): 2 camadas, E320, 4 cabeças, FFN 7x com ReLU², bigram 32, RoPE,
+QK-norm, RMSNorm, sem bias, sem weight tying; Muon (lr 0.017, momentum 0.9) nas
+matrizes dos blocos + AdamW (lr 0.002, wd 0.3) no resto; amostragem por épocas;
+warmup-stable-decay (warm 25%, queda nos últimos 40%, até 0); 600 x 16 x 104 =
+998.400 tokens; semente 62213. ppl 3.9206, gap 0.133336, 3.998.912 parâmetros,
+115.960 tok/s, 0,14 min.
+v20: igual nas peças, com 5 cabeças, FFN 6x, weight tying, Muon lr 0.02, AdamW lr
+0.003, wd 0.2, 533 x 18 x 104 = 997.776 tokens; semente 61406. ppl 3.9178, gap
+0.136139, 3.561.472 parâmetros, 114.801 tok/s.
+Código completo: night_search.py e final_cell.py (nesta pasta).
+As melhores configs da noite tiveram média de ~92.04 (16 a 58 sementes cada); o
+envio final é a melhor run entre muitas.
+
+
+7. DESAFIOS
+-----------
+- Envio de 578 linhas recusado: a regra era 1 linha (a regra não tinha sido conferida antes).
+- Hipótese inicial errada de que a qualidade dominaria o placar.
+- GPU em fila: o commit da noite demorou horas para começar.
+- Linha editada à mão entrou dentro de um if e quebrou o resumo
+  parcial da sessão interativa; a sessão parada foi desligada e o /kaggle/working se
+  perdeu. O commit em fila acabou rodando e gerou o v20.
+- 3 camadas tinham a melhor qualidade, mas ficavam lentas demais (~73 mil tok/s).
+- END_UTC fixo no código: depois do horário a busca não roda (de propósito).
+
+
+8. APRENDIZADOS
+---------------
+- Entender o placar vale mais que força bruta: a maior virada veio de saber que
+  treinar menos rendia pontos.
+- Prever antes de enviar: a previsão escrita antes é o que valida uma hipótese.
+- Usar envios como sondas para descobrir saturações e pisos (tokens, tok/s,
+  parâmetros), uma pergunta por envio.
+- Muon + RoPE aprendem muito mais por token: ppl ~3.92 com 1 M de tokens, perto da
+  melhor busca com AdamW (3.87, com 78 M de tokens).
+- Dropout, label smoothing, softcap, zero-init e menos de 1 M de tokens não ajudaram.
+- Sementes importam (desvio de ~0.09): repetir as melhores configs e enviar a melhor.
+- Com 5 cabeças as repetições reproduziram as notas exatamente; com 4 variaram até
+  ~0.03.
+
+
+9. PÓS-COMPETIÇÃO
+-----------------
+- Notebooks publicados (informado em 08/12/2026):
+  https://www.kaggle.com/code/gabrielcastroramos/casagrande-2026b-nanogpt-night-search
+  https://www.kaggle.com/code/gabrielcastroramos/casagrande-2026b-nanogpt-efficiency-sweep
+- Post na Discussion publicado em 08/12/2026 (texto em Discussion_Post.md; links dos
+  notebooks conferidos):
+  https://www.kaggle.com/competitions/casagrande-2026-b/discussion/766169
+- O erro 429 ("Too many requests") que travava a publicação era um limite do Kaggle:
+  segundo o suporte, 30 notebooks podem ser tornados públicos por dia.
+
+
+10. IDEIAS PARA UMA PRÓXIMA TENTATIVA
+-------------------------------------
+- Acelerar o modelo de 3 camadas (torch.compile ou atenção mais rápida) para passar do
+  piso de tok/s; ele chegava a ~92.25 na qualidade.
+- Medir a curva de tok/s entre 73 mil e 108 mil com um envio.
+- Começar pelo Muon e pelas sondas do placar no primeiro dia.

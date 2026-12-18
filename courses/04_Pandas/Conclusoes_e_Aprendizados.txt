@@ -1,0 +1,322 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "PANDAS" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 26/11/2026
+Plataforma: Kaggle Learn
+Linguagem e biblioteca: Python, pandas
+
+Objetivo do processo:
+  aprender a manipular e analisar dados com o pandas.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições):
+  1. Creating, Reading and Writing
+  2. Indexing, Selecting & Assigning
+  3. Summary Functions and Maps
+  4. Grouping and Sorting
+  5. Data Types and Missing Values
+  6. Renaming and Combining
+
+Principal conjunto de dados: avaliações de vinhos (reviews).
+
+---------------------------------------------------------------------
+LIÇÃO 1 - CREATING, READING AND WRITING
+---------------------------------------------------------------------
+- Q1: DataFrame fruits a partir de um dicionário de listas.
+- Q2: DataFrame fruit_sales com nomes de linhas (index).
+- Q3: Series ingredients com index e name.
+- Q4: ler o CSV de vinhos com pd.read_csv(..., index_col=0).
+- Q5: salvar um DataFrame com to_csv('cows_and_goats.csv').
+
+---------------------------------------------------------------------
+LIÇÃO 2 - INDEXING, SELECTING & ASSIGNING
+---------------------------------------------------------------------
+- Q1: selecionar a coluna description.
+- Q2: primeiro valor da coluna, com iloc[0].
+- Q3: primeira linha, com reviews.iloc[0].
+- Q4: dez primeiras descrições, com iloc[:10].
+- Q5: linhas 1, 2, 3, 5 e 8, com loc.
+- Q6: linhas e colunas ao mesmo tempo com loc[linhas, colunas].
+- Q7: 100 primeiros registros de country e variety, com loc[:99, ...].
+- Q8: filtrar os vinhos da Itália.
+- Q9: vinhos da Austrália ou Nova Zelândia com 95 pontos ou mais
+  (isin, & e parênteses).
+
+---------------------------------------------------------------------
+LIÇÃO 3 - SUMMARY FUNCTIONS AND MAPS
+---------------------------------------------------------------------
+- Q1: mediana das notas com median().
+- Q2: países sem repetição com unique().
+- Q3: avaliações por país com value_counts().
+- Q4: preço "centralizado" (preço menos a média).
+- Q5: vinho de melhor custo-benefício com idxmax().
+- Q6: contar descrições com "tropical" e "fruity" usando map e lambda.
+- Q7: converter notas em estrelas com uma função e apply().
+
+---------------------------------------------------------------------
+LIÇÃO 4 - GROUPING AND SORTING
+---------------------------------------------------------------------
+- Q1: avaliações por avaliador com groupby().size().
+- Q2: maior nota para cada preço, ordenada pelo preço.
+- Q3: preço mínimo e máximo por tipo de uva com agg().
+  Resultado: "Correct", com um FutureWarning (ver Parte 2).
+- Q4: ordenar por mínimo e, no desempate, por máximo.
+- Q5: nota média por avaliador.
+- Análise com describe() das médias dos avaliadores (saída real):
+    count    19.000000
+    mean     88.233026
+    std       1.243610
+    min      85.855422
+    25%      87.323501
+    50%      88.536235
+    75%      88.975256
+    max      90.562551
+- Q6: combinações de país e uva mais comuns (MultiIndex).
+
+---------------------------------------------------------------------
+LIÇÃO 5 - DATA TYPES AND MISSING VALUES
+---------------------------------------------------------------------
+- Q1: tipo da coluna points com dtype.
+- Q2: converter notas em texto com astype(str).
+- Q3: contar preços ausentes com isnull().sum().
+- Q4: preencher regiões ausentes com "Unknown" e contar.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - RENAMING AND COMBINING
+---------------------------------------------------------------------
+- Q1: renomear region_1 e region_2 para region e locale.
+- Q2: dar o nome "wines" ao índice com rename_axis().
+- Q3: empilhar produtos de dois fóruns do Reddit com concat().
+- Q4: unir competições e competidores de levantamento de peso pelo MeetID,
+  com set_index() e join().
+
+---------------------------------------------------------------------
+DEPOIS DO CURSO - COMPETIÇÃO SPACESHIP TITANIC
+---------------------------------------------------------------------
+A mensagem final do curso recomenda entrar em uma competição ou analisar um
+conjunto de dados. Por isso participei da competição oficial de treinamento
+Spaceship Titanic, em 26/11/2026.
+- Objetivo: prever quem foi transportado (True/False). Métrica: acurácia,
+  quanto maior, melhor.
+- Pandas na prática: read_csv, head, isnull().sum(), median, fillna,
+  get_dummies, concat, str.split e to_csv.
+- Modelos: Random Forest, em três versões:
+
+  Versão   O que mudou                      Validação cruzada  Public Score
+  V1       6 colunas numéricas                   0,7866           0.79705
+  V2       + categorias e max_depth=10           0,7967           0.79214
+  V3       + gasto total, convés e lado          0,7978           0.79401
+
+- Melhor resultado: Version 1 (0.79705).
+- Detalhes completos em Competitions/Spaceship_Titanic/Spaceship_Titanic.txt.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+Neste curso não relatei erros que interrompessem a execução.
+
+1. FutureWarning no agg (Lição 4, Q3)
+   - Sintoma: o exercício foi marcado como "Correct", mas apareceu um aviso
+     sobre min e max.
+   - Causa: uma versão futura do pandas vai tratar as funções min e max de
+     outra forma.
+   - Solução: não era um erro. Para evitar o aviso, passar os nomes como
+     texto: agg(['min', 'max']).
+
+2. Entender se as diferenças entre avaliadores são relevantes (Lição 4)
+   - As médias vão de 85,86 a 90,56 (4,71 pontos), mas metade dos
+     avaliadores fica entre 87,32 e 88,98.
+   - O describe() não prova que a diferença vem do rigor de cada pessoa.
+
+3. Diferença entre loc e iloc (Lição 2)
+   - O loc inclui o final do intervalo; o iloc não inclui.
+   - O enunciado da Q7 tinha um erro de digitação: o correto para 1000
+     elementos com loc é df.loc[0:999].
+
+4. Melhorar a validação não melhorou a nota (Competição Spaceship Titanic)
+   - Sintoma: a Version 2 foi de 0,7866 para 0,8004 na validação, mas caiu
+     de 0.79705 para 0.79214 na competição.
+   - Causa provável: uma única divisão dos dados depende de sorte, e a
+     escolha do melhor max_depth favoreceu aquele sorteio.
+   - O que fizemos: validação cruzada e novas features (V3). A V3 subiu para
+     0.79401, mas ainda ficou abaixo da V1.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+ESTRUTURAS E ARQUIVOS
+- DataFrame (tabela) e Series (uma coluna).
+- pd.DataFrame, pd.Series, pd.read_csv (index_col), to_csv.
+
+SELEÇÃO
+- Coluna: reviews.country ou reviews['country'].
+- iloc (por posição) e loc (por rótulo).
+- Filtros booleanos, isin(), & e | com parênteses.
+
+RESUMOS E TRANSFORMAÇÕES
+- describe, mean, median, unique, nunique, value_counts, idxmax.
+- Operações em colunas inteiras, sem loop.
+- map (uma coluna) e apply com axis='columns' (linha inteira).
+
+AGRUPAR E ORDENAR
+- groupby, size, count, max, mean, agg.
+- sort_values (pelos valores) e sort_index (pelo índice).
+- MultiIndex ao agrupar por mais de uma coluna.
+
+TIPOS E AUSENTES
+- dtype, dtypes, astype.
+- NaN, isnull, fillna.
+
+RENOMEAR E COMBINAR
+- rename, rename_axis.
+- concat (empilha), join (une pelo índice), set_index.
+
+APLICAÇÃO EM COMPETIÇÃO (SPACESHIP TITANIC)
+- Preencher vazios com a mediana do treino e repetir o tratamento no teste.
+- get_dummies transforma categorias em colunas numéricas.
+- reindex garante que o teste tenha as mesmas colunas do treino.
+- str.split separa uma coluna como Cabin em partes úteis.
+- max_depth controla underfitting e overfitting (melhor local: 10).
+- cross_val_score repete a validação em várias divisões.
+- Ganho local pequeno não garante ganho na competição.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+O pandas é como uma planilha comandada por código. Neste curso você aprendeu
+a abrir tabelas, escolher partes delas, resumir, agrupar, limpar buracos nos
+dados e juntar tabelas diferentes. Muita coisa que antes exigia um loop
+passou a caber em uma linha.
+
+---------------------------------------------------------------------
+AS IDEIAS DO CURSO
+---------------------------------------------------------------------
+
+1) TABELA E COLUNA
+   DataFrame é a planilha inteira; Series é uma coluna.
+       pd.DataFrame({'Apples': [30], 'Bananas': [21]})
+       reviews = pd.read_csv('arquivo.csv', index_col=0)
+       reviews.to_csv('saida.csv')
+
+2) ESCOLHER PEDAÇOS: "pelo número da fila ou pelo crachá".
+       reviews.iloc[0]       # pela POSIÇÃO (a primeira linha)
+       reviews.loc[0:99]     # pelo RÓTULO (o 99 entra: 100 linhas)
+       reviews.iloc[0:100]   # o 100 não entra: 100 linhas
+       reviews.loc[[1, 5], ['country', 'points']]
+
+3) FILTRAR: "mostre só o que passa no teste".
+       reviews.loc[reviews.country == 'Italy']
+       reviews.loc[(reviews.country.isin(['Australia', 'New Zealand']))
+                   & (reviews.points >= 95)]
+
+4) RESUMIR: "a tabela em poucos números".
+       reviews.points.median()        # o valor do meio
+       reviews.country.unique()       # sem repetição
+       reviews.country.value_counts() # quantas vezes cada um
+       (reviews.points / reviews.price).idxmax()  # QUAL linha é a maior
+
+5) TRANSFORMAR: "uma receita para cada linha".
+       reviews.price - reviews.price.mean()      # conta na coluna toda
+       reviews.description.map(lambda d: 'fruity' in d)
+       reviews.apply(minha_funcao, axis='columns')
+
+6) AGRUPAR: "separar em montinhos e resumir cada um".
+       reviews.groupby('taster_name').points.mean()
+       reviews.groupby('variety').price.agg(['min', 'max'])
+       reviews.groupby(['country', 'variety']).size()
+
+7) BURACOS NOS DADOS: o NaN é uma célula vazia.
+       reviews.price.isnull().sum()          # quantos faltam
+       reviews.region_1.fillna('Unknown')    # preencher
+       reviews.points.astype(str)            # mudar o tipo
+
+8) ARRUMAR E JUNTAR
+       reviews.rename(columns={'region_1': 'region'})
+       pd.concat([tabela_a, tabela_b])       # uma embaixo da outra
+       a.set_index('id').join(b.set_index('id'))   # lado a lado
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- loc inclui o final; iloc não inclui.
+- Em filtros use & e |, não and e or, com cada comparação entre parênteses.
+- NaN não é igual a nada: use isnull().
+- value_counts() ignora vazios: preencha antes, se quiser contá-los.
+- Quase tudo devolve uma CÓPIA: guarde o resultado em uma variável.
+- Warning não é erro: o código rodou, mas vale ler o recado.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Criei, li e salvei tabelas.
+- Filtrei vinhos por país e nota.
+- Procurei o vinho de melhor custo-benefício.
+- Transformei notas em estrelas.
+- Comparei 19 avaliadores: as médias vão de 85,9 a 90,6.
+- Juntei dados de fóruns e de competições de levantamento de peso.
+
+---------------------------------------------------------------------
+A COMPETIÇÃO QUE VEIO DEPOIS: SPACESHIP TITANIC
+---------------------------------------------------------------------
+Com o pandas fresco na cabeça, você pegou um problema novo: adivinhar quais
+passageiros de uma nave foram parar em outra dimensão. O pandas serviu para
+olhar os dados, tapar os buracos e preparar as colunas; o Random Forest fez
+os palpites.
+
+O primeiro modelo, o mais simples, acertou 79,7% na competição. Depois você
+tentou melhorar duas vezes, dando mais informações a ele. Nos seus testes
+parecia ter funcionado, mas na competição as duas tentativas ficaram um
+pouco abaixo da primeira.
+
+A lição que fica: é como estudar por um simulado. Ir um pouco melhor em um
+simulado não garante ir melhor na prova, principalmente quando a diferença é
+pequena. Teste mais de uma vez, mude uma coisa de cada vez e desconfie de
+ganhos minúsculos.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. DataFrame = tabela; Series = coluna.
+2. loc = rótulo; iloc = posição.
+3. Filtro: tabela.loc[condição], usando & e | com parênteses.
+4. groupby = separar em grupos e resumir.
+5. Cuidar dos vazios com isnull() e fillna() antes de tirar conclusões.
+
+---------------------------------------------------------------------
+LIGAÇÃO COM OS CURSOS ANTERIORES
+---------------------------------------------------------------------
+- No curso de Python, você contava itens com dicionário e loop; aqui,
+  value_counts() e groupby() fazem isso direto.
+- No curso de Machine Learning, read_csv, describe e a seleção de colunas
+  apareceram rapidamente; agora fazem sentido por inteiro.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Intermediate Machine Learning: valores ausentes, dados em texto e outros
+  temas, usando o pandas.
+- Depois: Data Visualization e demais cursos da lista.
+- Intro to SQL fica para mais adiante.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

@@ -1,0 +1,339 @@
+=====================================================================
+COMPETIÇÃO "HOUSING PRICES COMPETITION FOR KAGGLE LEARN USERS"
+=====================================================================
+
+Data: 25/11/2026
+Tipo: competição de treinamento para alunos do Kaggle Learn
+Notebook: Exercise: Machine Learning Competitions
+Ponto de partida: lição 7 do curso 03, Intro to Machine Learning
+
+
+---------------------------------------------------------------------
+O DESAFIO
+---------------------------------------------------------------------
+Prever o preço de venda de casas.
+- Alvo: SalePrice. É um problema de regressão (prever um número).
+- Métrica: um erro, na escala de dólares. Quanto MENOR, melhor. (A definição
+  exata está na aba Overview -> Evaluation.)
+
+
+---------------------------------------------------------------------
+OS DADOS
+---------------------------------------------------------------------
+- train.csv: casas com o preço de venda.
+- test.csv: casas sem o preço, que precisam ser previstas.
+
+
+---------------------------------------------------------------------
+AS DUAS VERSÕES
+---------------------------------------------------------------------
+Ambas usaram Random Forest (RandomForestRegressor, random_state=1). A
+validação serviu para medir o erro, e o modelo final foi treinado com todos
+os dados.
+
+VERSION 1 - 7 features
+  LotArea, YearBuilt, 1stFlrSF, 2ndFlrSF, FullBath, BedroomAbvGr,
+  TotRmsAbvGrd.
+
+VERSION 2 - 15 features
+  As 7 anteriores e mais: OverallQual, OverallCond, GrLivArea, YearRemodAdd,
+  HalfBath, Fireplaces, WoodDeckSF, OpenPorchSF.
+
+  Versão   Features   MAE de validação   Public Score
+  V1           7           21857          21217.91640
+  V2          15           17530          17911.38184
+
+Melhor resultado: VERSION 2, com 17911.38184.
+- Validação: queda de 4327, cerca de 20%.
+- Competição: queda de cerca de 3307, ou 15,6%.
+
+
+---------------------------------------------------------------------
+NOVOS ENVIOS - CURSO 05, INTERMEDIATE MACHINE LEARNING
+---------------------------------------------------------------------
+LIÇÃO 1 - INTRODUCTION (27/11/2026)
+Link: https://www.kaggle.com/competitions/home-data-for-ml-course
+Notebook: Exercise: Introduction
+- Mesmas 7 features da Version 1 do curso 03.
+- Divisão: 80% treino e 20% validação, random_state=0. Por isso, o MAE de
+  validação daqui não é comparável diretamente ao do curso 03.
+- Cinco Random Forests comparados (random_state=0):
+
+    Modelo   Configuração                                  MAE
+    1        n_estimators=50                              24015
+    2        n_estimators=100                             23740
+    3        n_estimators=100, criterion=absolute_error   23528
+    4        n_estimators=200, min_samples_split=20       23996
+    5        n_estimators=100, max_depth=7                23706
+
+- Escolhido: Model 3, treinado com todos os dados (X, y).
+- Envio "Exercise: Introduction - Version 1": PUBLIC SCORE 20998.83780.
+
+LIÇÃO 2 - MISSING VALUES (27/11/2026)
+Notebook: Exercise: Missing Values
+- Colunas numéricas: treino com 1168 linhas e 36 colunas.
+- Valores ausentes no treino: LotFrontage 212, MasVnrArea 6, GarageYrBlt 58
+  (3 colunas, 276 vazios).
+- Comparação das abordagens (Random Forest, 100 árvores, random_state=0):
+
+    Abordagem                          MAE de validação
+    Imputar pela mediana                   17791,60   (escolhida)
+    Apagar colunas com ausentes            17837,83
+    Imputar pela média                     18062,89
+
+- A mediana também preenche os vazios do teste, usando os valores calculados
+  no treino (transform, sem fit).
+- Envio "Exercise: Missing Values - Version 1": PUBLIC SCORE 16619.07644.
+
+LIÇÃO 3 - CATEGORICAL VARIABLES (27/11/2026)
+Notebook: Exercise: Categorical Variables
+- Comparação das abordagens (Random Forest, 100 árvores, random_state=0):
+
+    Abordagem                          MAE de validação
+    2. Codificação ordinal                 17098,02   (escolhida)
+    3. One-hot                             17525,35
+    1. Descartar colunas categóricas       17837,83
+
+- Colunas ordinais seguras (24): MSZoning, Street, LotShape, LandContour,
+  Utilities, LotConfig, LandSlope, Neighborhood, Condition1, BldgType,
+  HouseStyle, RoofStyle, Exterior1st, Exterior2nd, ExterQual, ExterCond,
+  Foundation, Heating, HeatingQC, CentralAir, KitchenQual, PavedDrive,
+  SaleType, SaleCondition.
+- Descartadas por terem categorias só na validação: Condition2, Functional,
+  RoofMatl.
+- One-hot: apenas colunas com menos de 10 categorias; ficaram de fora
+  Neighborhood (25), Exterior2nd (16) e Exterior1st (15).
+- Envio com codificação ordinal, treinado com treino + validação. Vazios:
+  mediana nas colunas numéricas e valor mais frequente nas categóricas.
+  Categorias novas no teste recebem -1.
+- Envio "Exercise: Categorical Variables - Version 1":
+  PUBLIC SCORE 16162.43138.
+
+Código do envio (depois das células da lição):
+
+    from sklearn.impute import SimpleImputer
+
+    full_X = pd.concat([X_train, X_valid]).drop(bad_label_cols, axis=1)
+    full_y = pd.concat([y_train, y_valid])
+    test_X = X_test[full_X.columns].copy()
+    num_cols = [col for col in full_X.columns if col not in good_label_cols]
+
+    num_imputer = SimpleImputer(strategy='median')
+    full_X[num_cols] = num_imputer.fit_transform(full_X[num_cols])
+    test_X[num_cols] = num_imputer.transform(test_X[num_cols])
+
+    cat_imputer = SimpleImputer(strategy='most_frequent')
+    encoder = OrdinalEncoder(handle_unknown='use_encoded_value',
+                             unknown_value=-1)
+    full_X[good_label_cols] = encoder.fit_transform(
+        cat_imputer.fit_transform(full_X[good_label_cols]))
+    test_X[good_label_cols] = encoder.transform(
+        cat_imputer.transform(test_X[good_label_cols]))
+
+    final_model = RandomForestRegressor(n_estimators=100, random_state=0)
+    final_model.fit(full_X, full_y)
+    preds_test = final_model.predict(test_X)
+
+    output = pd.DataFrame({'Id': X_test.index, 'SalePrice': preds_test})
+    output.to_csv('submission.csv', index=False)
+
+LIÇÃO 4 - PIPELINES (27/11/2026)
+Notebook: Exercise: Pipelines
+- Preparo e modelo reunidos em um Pipeline:
+    numéricas:   SimpleImputer(strategy='constant')
+    categóricas: SimpleImputer(strategy='constant') + OneHotEncoder
+                 (handle_unknown='ignore')
+    modelo:      RandomForestRegressor(n_estimators=100, random_state=0)
+- MAE de validação: 17540,47. Referência do exercício: cerca de 17862.
+- Envio com o modelo treinado só em X_train.
+- Envio "Exercise: Pipelines - Version 1": PUBLIC SCORE 16424.15057.
+  Ficou cerca de 262 (1,6%) acima do melhor (16162.43138). Possíveis causas,
+  não testadas: treino com menos dados e preparo diferente.
+
+Código principal (depois das células da lição):
+
+    numerical_transformer = SimpleImputer(strategy='constant')
+    categorical_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='constant')),
+        ('onehot', OneHotEncoder(handle_unknown='ignore'))
+    ])
+    preprocessor = ColumnTransformer(transformers=[
+        ('num', numerical_transformer, numerical_cols),
+        ('cat', categorical_transformer, categorical_cols)
+    ])
+    model = RandomForestRegressor(n_estimators=100, random_state=0)
+    my_pipeline = Pipeline(steps=[('preprocessor', preprocessor),
+                                  ('model', model)])
+    my_pipeline.fit(X_train, y_train)
+    preds_test = my_pipeline.predict(X_test)
+
+LIÇÃO 6 - XGBOOST (27/11/2026)
+Notebook: Exercise: XGBoost
+- Validação (XGBRegressor, random_state=0):
+
+    Configuração                              MAE
+    n_estimators=1000, learning_rate=0.05   17224,28   (escolhida)
+    padrão                                  18161,82
+    n_estimators=1 (piora proposital)       42678,82
+
+- Envio com treino + validação, na configuração escolhida.
+- Envio "Exercise: XGBoost - Version 1": PUBLIC SCORE 14964.12435, o melhor
+  até agora.
+
+Erro no envio e solução:
+- Sintoma: ValueError "DataFrame.dtypes for data must be int, float, bool or
+  category" ao treinar com treino e validação juntos. A suposição inicial era
+  que os dados já estariam prontos.
+- Causa provável: colunas de one-hot ausentes em um dos conjuntos ficaram
+  vazias, e ao juntar os dados viraram tipo object.
+- Solução: preencher essas colunas com 0 e convertê-las em número.
+- Depois surgiu um FutureWarning do fillna (não era erro); some ao converter
+  para float antes de preencher.
+
+Código do envio (versão sem o aviso, depois das células da lição):
+
+    import pandas as pd
+
+    def fix_dummies(df):
+        df = df.copy()
+        # One-hot columns are the ones with "_" in the name
+        dummy_cols = [col for col in df.columns if '_' in col]
+        df[dummy_cols] = df[dummy_cols].astype(float).fillna(0).astype(int)
+        return df
+
+    full_X = fix_dummies(pd.concat([X_train, X_valid]))
+    full_y = pd.concat([y_train, y_valid])
+    test_X = fix_dummies(X_test)[full_X.columns]
+
+    final_model = XGBRegressor(n_estimators=1000, learning_rate=0.05,
+                               random_state=0)
+    final_model.fit(full_X, full_y)
+    preds_test = final_model.predict(test_X)
+
+    output = pd.DataFrame({'Id': X_test.index, 'SalePrice': preds_test})
+    output.to_csv('submission.csv', index=False)
+    print("Submission saved!")
+
+LIÇÃO 7 - DATA LEAKAGE (27/11/2026)
+- Sem envio. O curso 05 foi concluído nesta data.
+- Ponto relevante para esta competição: uma feature como o preço médio de
+  venda no bairro pode vazar o próprio alvo.
+- Resultado do curso 05: de 17911.38184 (melhor anterior) para 14964.12435,
+  queda de cerca de 2947 (16,5%).
+
+HISTÓRICO DE ENVIOS
+    Envio                             Public Score
+    Curso 03, Version 1                21217.91640   (7 features)
+    Curso 03, Version 2                17911.38184   (15 features)
+    Curso 05, Introduction             20998.83780   (7 features)
+    Curso 05, Missing Values           16619.07644   (36 numéricas)
+    Curso 05, Categorical Variables    16162.43138   (numéricas + 24
+                                                      categóricas)
+    Curso 05, Pipelines                16424.15057
+    Curso 05, XGBoost                  14964.12435   (melhor)
+
+O que se aprendeu:
+- Com as mesmas 7 features, o Model 3 ficou cerca de 219 melhor (1%) que a
+  Version 1 do curso 03.
+- Passar de 7 para 15 features tinha rendido cerca de 3307: as informações
+  dadas ao modelo pesaram bem mais que o ajuste do algoritmo.
+- Os cinco modelos ficaram muito próximos na validação (menos de 500 de
+  diferença), o que pode ser apenas ruído.
+- Imputar não é garantia: a média foi pior que apagar as colunas, e a
+  mediana foi ligeiramente melhor (cerca de 46, praticamente empate).
+- Usar as 36 colunas numéricas baixou o score em cerca de 1292 (7,2%) em
+  relação ao melhor envio anterior (17911.38184).
+- Aproveitar as colunas de texto baixou o score em cerca de 457 (2,7%).
+- Do primeiro envio ao atual, a queda foi de cerca de 5055 (23,8%).
+- Categorias que existem só na validação ou no teste quebram o codificador
+  ordinal, a menos que se descarte a coluna ou se defina um valor para
+  desconhecidos.
+- One-hot nem sempre vence: aqui a codificação ordinal foi melhor.
+- Pipelines deixam o código curto e garantem o mesmo preparo no treino, na
+  validação e no teste. Organizar o código não garante um score melhor.
+- XGBoost com muitas árvores e learning_rate baixo baixou o score em cerca de
+  1198 (7,4%) em relação ao melhor anterior (16162.43138).
+- Do primeiro envio (21217.91640) ao XGBoost, a queda foi de cerca de 6254
+  (29,5%).
+
+
+---------------------------------------------------------------------
+DESAFIOS
+---------------------------------------------------------------------
+1. Saber em qual notebook submeter
+   - No próprio "Exercise: Machine Learning Competitions", que gera o
+     submission.csv.
+
+2. Entender como ficam dois envios
+   - Cada versão vira uma linha na aba Submissions, e o leaderboard
+     considera a melhor.
+
+3. Melhorar a nota
+   - Solução: acrescentar features relevantes, conferir o MAE de validação e
+     só então enviar a nova versão.
+
+Não relatei erros de execução nesta competição.
+
+
+---------------------------------------------------------------------
+APRENDIZADOS
+---------------------------------------------------------------------
+- Boas features melhoraram muito o modelo, sem trocar o algoritmo.
+- A validação antecipou a melhora, e o score ficou próximo do MAE local.
+- O ganho na competição pode ser um pouco menor que o da validação.
+- O teste precisa receber as mesmas colunas usadas no treino.
+- Algumas colunas geram erro por valores ausentes ou texto; tratar isso é
+  assunto do Intermediate Machine Learning.
+- Em cada competição, conferir se o melhor score é o maior ou o menor.
+
+
+---------------------------------------------------------------------
+CÓDIGO PRINCIPAL (VERSION 2)
+---------------------------------------------------------------------
+Reúne os trechos usados no notebook. Os caminhos '../input/...' dependem da
+célula de preparação do exercício, que cria os atalhos para os arquivos.
+
+    import pandas as pd
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.metrics import mean_absolute_error
+    from sklearn.model_selection import train_test_split
+
+    home_data = pd.read_csv('../input/train.csv')
+    y = home_data.SalePrice
+
+    features = ['LotArea', 'YearBuilt', '1stFlrSF', '2ndFlrSF', 'FullBath',
+                'BedroomAbvGr', 'TotRmsAbvGrd', 'OverallQual', 'OverallCond',
+                'GrLivArea', 'YearRemodAdd', 'HalfBath', 'Fireplaces',
+                'WoodDeckSF', 'OpenPorchSF']
+    X = home_data[features]
+
+    # Validation
+    train_X, val_X, train_y, val_y = train_test_split(X, y, random_state=1)
+    rf_model = RandomForestRegressor(random_state=1)
+    rf_model.fit(train_X, train_y)
+    print(mean_absolute_error(val_y, rf_model.predict(val_X)))
+
+    # Final model and submission
+    rf_model_on_full_data = RandomForestRegressor(random_state=1)
+    rf_model_on_full_data.fit(X, y)
+
+    test_data = pd.read_csv('../input/test.csv')
+    test_preds = rf_model_on_full_data.predict(test_data[features])
+
+    output = pd.DataFrame({'Id': test_data.Id, 'SalePrice': test_preds})
+    output.to_csv('submission.csv', index=False)
+
+
+---------------------------------------------------------------------
+IDEIAS PARA UMA PRÓXIMA TENTATIVA
+---------------------------------------------------------------------
+- Continuar com as lições do curso Intermediate Machine Learning.
+- Treinar o pipeline com todos os dados antes de enviar.
+- Combinar one-hot e ordinal conforme a coluna.
+- Medir as mudanças com validação cruzada.
+- Ajustar os parâmetros do XGBoost com validação cruzada.
+- Meta: superar 14964.12435.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

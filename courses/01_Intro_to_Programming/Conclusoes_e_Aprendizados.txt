@@ -1,0 +1,323 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO PROGRAMMING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 24/11/2026
+Plataforma: Kaggle Learn
+Linguagem: Python
+
+Objetivo do processo:
+  aprender programação do zero, pensando em ciência de dados e
+  machine learning.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (5 lições + 1 bônus):
+  1. Arithmetic and Variables
+  2. Functions
+  3. Data Types
+  4. Conditions and Conditional Statements
+  5. Intro to Lists
+  Bônus: submissão na competição "Titanic - Machine Learning from Disaster"
+
+---------------------------------------------------------------------
+LIÇÃO 1 - ARITHMETIC AND VARIABLES
+---------------------------------------------------------------------
+(As questões registradas aqui começam na Questão 3.)
+
+- Q3: comentários em Python. Descomentar q3.hint() e q3.solution(),
+  mantendo os comentários "# Uncomment to ..." e a linha final q3.check().
+- Cálculo de segundos em 4 anos com variáveis (dias, horas, minutos,
+  segundos). Resultado: 126144000.
+- Q4: definir births_per_min = 250 e calcular births_per_day usando as
+  variáveis existentes (mins_per_hour * hours_per_day). Resultado: 360000.
+- Q5: carregar os dados do Titanic com pandas (titanic_data) e calcular
+  frações a partir de total = 891, survived = 342 e minors = 113:
+    survived_fraction = survived / total  -> ~0.3838
+    minors_fraction   = minors / total    -> ~0.1268
+
+---------------------------------------------------------------------
+LIÇÃO 2 - FUNCTIONS
+---------------------------------------------------------------------
+- Q1: get_expected_cost(beds, baths) = 80000 + 30000*beds + 10000*baths.
+- Q2: uso da função para quatro opções de casa:
+    (2,3) = 170000 | (3,2) = 190000 | (3,3) = 200000 | (3,4) = 210000
+- Q3: get_cost(sqft_walls, sqft_ceiling, sqft_per_gallon, cost_per_gallon),
+  custo de pintura com galões fracionados.
+- Q4: custo de pintar 432 sqft de parede + 144 sqft de teto, com 400 sqft por
+  galão a US$ 15. Resultado: 21.6.
+- Q5: get_actual_cost(...), agora com galões inteiros, usando math.ceil().
+  Resultado do mesmo exemplo: 30.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - DATA TYPES
+---------------------------------------------------------------------
+- Q1: int() em floats positivos e negativos. int(1.747) = 1 e
+  int(-3.94535) = -3. Conclusão: trunca (descarta a parte decimal).
+- Q2: multiplicar booleanos por outros tipos. True vale 1 e False vale 0.
+  "abc" * False resulta em string vazia (len = 0).
+- Q3: get_expected_cost(beds, baths, has_basement), somando
+  40000 * has_basement (booleano como 0 ou 1).
+- Q4: soma de booleanos. True + True = 2. O resultado é um inteiro que conta
+  quantos True há na soma.
+- Q5 (pimenta): cost_of_project(engraving, solid_gold) sem if, usando
+  booleanos como 0/1 e len() da string.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - CONDITIONS AND CONDITIONAL STATEMENTS
+---------------------------------------------------------------------
+- Q1: get_grade(score) com if / elif / else (A, B, C, D, F).
+- Q2: cost_of_project reescrita com if / else.
+- Q3: get_water_bill(num_gallons) com faixas de preço por 1000 galões
+  (US$ 5, 6, 7 e 10). O preço da faixa vale para todos os galões usados.
+- Q4: get_phone_bill(gb): US$ 100 até 15 GB; acima disso, US$ 100 por GB
+  extra.
+- Q5 (pimenta): uso da função get_labels() (escrita por outros) para
+  descobrir selos de advertência de alimentos do México. Valores lidos das
+  tabelas nutricionais, por porção:
+    cereal Zucaritas:   ("solid", 40, 150, 0, 0, 150, 16)
+    palitos mussarela:  ("solid", 21, 68, 3, 0.2, 208, 0)
+    cookies Pillsbury:  ("solid", 30, 120, 1.5, 0.1, 110, 9)
+    refrigerante:       ("liquid", 355, 160, 0, 0, 65, 44)
+  O q5.check() apenas marca o exercício como concluído.
+
+---------------------------------------------------------------------
+LIÇÃO 5 - INTRO TO LISTS
+---------------------------------------------------------------------
+- Q1: .remove('bean soup') e .append('roasted beet salad') em uma lista.
+- Q2: estatísticas de uma lista de clientes: média dos 7 primeiros e dos
+  7 últimos dias (fatiamento [:7] e [-7:]), max() e min().
+    avg_first_seven ~ 150.857 | avg_last_seven = 157.0
+    max_month = 174 | min_month = 126
+- Q3: .split() para transformar strings em listas (separador "." e ",").
+- Q4: list comprehension [i>=4 for i in ratings] e uso de sum()/len() para
+  calcular a proporção de pessoas que gostaram.
+- Q5 (pimenta): corrigir percentage_growth(). O rascunho tinha dois erros:
+  o índice do ano de comparação estava errado e o denominador deveria ser o
+  valor do ano de comparação. Versão correta:
+    (num_users[-1] - num_users[-1 - yrs_ago]) / num_users[-1 - yrs_ago]
+
+---------------------------------------------------------------------
+BÔNUS - COMPETIÇÃO TITANIC
+---------------------------------------------------------------------
+- Entrada na competição e aceitação das regras.
+- Criação do notebook "Getting Started with Titanic".
+- Carregamento de train.csv e test.csv com pandas.
+- Análise simples: 74,2% das mulheres e 18,9% dos homens sobreviveram.
+- Modelo Random Forest (100 árvores, max_depth=5) com as colunas Pclass,
+  Sex, SibSp e Parch, gerando o arquivo submission.csv.
+- Submissão via "Save Version -> Save & Run All" e "Submit".
+- RESULTADO: Public Score = 0.77511 (cerca de 77,5% de acerto).
+  Para referência, o baseline gender_submission.csv fica em torno de 0.76555.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. NameError por executar células fora de ordem (Lição 1, Q5)
+   - Sintoma: "name 'survived' is not defined" e depois "name
+     'titanic_data' is not defined".
+   - Causa: as variáveis não existiam porque as células anteriores não tinham
+     sido executadas nesta sessão (ou o kernel foi reiniciado).
+   - Solução: executar as células em ordem, de cima para baixo, ou usar
+     "Run All".
+
+2. FileNotFoundError no caminho dos dados (Bônus Titanic)
+   - Sintoma: o caminho do tutorial (/kaggle/input/titanic/train.csv)
+     não existia.
+   - Causa: no ambiente atual do Kaggle, os arquivos ficam em
+     /kaggle/input/competitions/titanic/.
+   - Solução: listar os arquivos com os.walk('/kaggle/input'), descobrir o
+     caminho real e corrigir as células de carregamento.
+
+3. "Save & Run All" falhando, mesmo com o notebook funcionando
+   - Sintoma: a Versão 1 e a Versão 2 falharam; no log, o erro era na célula
+     "In [2]" com o caminho antigo.
+   - Causa: o Save & Run All executa o notebook inteiro do zero, e ainda
+     existia uma célula antiga com o caminho errado.
+   - Solução: apagar/corrigir as células com o caminho antigo, testar com
+     "Restart & Run All" e salvar de novo. A Versão 3 foi concluída e
+     submetida com sucesso.
+
+4. Dificuldade para achar a pontuação
+   - A aba "Submissions" não aparecia antes da primeira submissão e só
+     apareceu depois dela. Nela está o Public Score.
+
+5. Links do Open Food Facts que não abriram (Lição 4, Q5)
+   - Alguns links não abriram para mim. Os valores foram lidos de imagens
+     das tabelas nutricionais.
+   - Esse exercício não tem resposta "certa": o q5.check() só conclui.
+
+6. Pequena imprecisão com números decimais (Lição 4, Q4)
+   - Com floats, 15.1 - 15 não dá exatamente 0.1, e o resultado pode sair
+     como 109.99999999999996. É uma limitação da representação decimal no
+     computador, e a checagem aceitou a diferença.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+SOBRE PYTHON
+- Variáveis guardam valores e podem ser usadas em novos cálculos.
+- Funções (def ... return ...) evitam repetição e podem usar outras funções.
+- Tipos de dados: int, float, bool e str. int() trunca em vez de arredondar.
+- Booleanos funcionam como números: True = 1 e False = 0. Isso permite contar
+  condições verdadeiras com sum() e escrever fórmulas sem if.
+- Strings multiplicadas por True/False voltam como estão ou vazias.
+- Condicionais if / elif / else: o Python avalia de cima para baixo e executa
+  apenas o primeiro ramo verdadeiro.
+- Listas: .append(), .remove(), fatiamento ([:7], [-7:]), índices negativos,
+  len(), sum(), min(), max() e .split().
+- List comprehension: forma curta de criar uma lista a partir de outra.
+- math.ceil() arredonda para cima (precisa de import math).
+
+SOBRE O AMBIENTE DO KAGGLE
+- Células dependem das anteriores; a ordem de execução importa.
+- Os caminhos dos dados podem mudar; conferir com os.walk antes de usar.
+- "Save & Run All" roda tudo do zero e é mais rigoroso que rodar célula por
+  célula. Sempre testar antes com "Restart & Run All".
+- O log da versão ("View logs") mostra a célula exata que falhou.
+- As funções q1.check(), q2.check() etc. apenas validam ou marcam o
+  exercício; em alguns casos (como a Q5 da Lição 4) não há resposta certa.
+
+SOBRE ML (primeiro contato)
+- Observar padrões simples nos dados (ex.: sexo) já dá um baseline decente.
+- Random Forest = várias árvores que votam; o resultado foi 0.77511 usando
+  apenas 4 colunas.
+- Para melhorar: usar mais colunas (Age, Fare, Embarked...) e ajustar o
+  modelo. Isso é assunto do curso Intro to Machine Learning.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Você nunca tinha programado e saiu do curso sabendo escrever pequenos
+programas em Python que calculam coisas, tomam decisões e trabalham com
+conjuntos de dados. Ainda fez uma submissão de verdade numa competição de
+machine learning (Titanic) e tirou 77,5% de acerto, só copiando e entendendo
+o básico do código. Ou seja: já saiu usando o que aprendeu.
+
+---------------------------------------------------------------------
+AS 5 IDEIAS DO CURSO (E O QUE CADA UMA SIGNIFICA)
+---------------------------------------------------------------------
+
+1) VARIÁVEIS: "caixinhas com nome".
+   Você guarda um valor numa caixinha e usa o nome depois.
+       dias = 365
+       segundos_no_ano = 60 * 60 * 24 * dias
+   Vantagem: se o valor mudar, você muda em um lugar só.
+
+2) FUNÇÕES: "receitas reutilizáveis".
+   Você escreve a receita uma vez e usa quantas vezes quiser, com
+   ingredientes diferentes (os argumentos).
+       def custo_casa(quartos, banheiros):
+           return 80000 + 30000 * quartos + 10000 * banheiros
+   O "return" é o que a função devolve. Uma função pode usar outra função.
+
+3) TIPOS DE DADOS: cada valor tem um "tipo", e o tipo muda o comportamento.
+   - int (inteiro), float (decimal), str (texto) e bool (True/False).
+   - int(3.9) vira 3: ele CORTA a parte decimal, não arredonda.
+   - O truque que mais vale lembrar: True vale 1 e False vale 0.
+         True + True      -> 2
+         40000 * True     -> 40000
+         40000 * False    -> 0
+     Isso serve para somar "extras" (como o porão da casa) e para contar
+     quantas coisas são verdadeiras.
+
+4) CONDICIONAIS: "se isso, faça aquilo".
+   O programa toma decisões com if / elif / else. Ele lê de cima para baixo
+   e para no PRIMEIRO caso verdadeiro.
+       if nota >= 90: "A"
+       elif nota >= 80: "B"
+       ...
+       else: "F"
+   Por isso basta comparar com o limite de baixo de cada faixa.
+
+5) LISTAS: "uma fila de valores".
+   Guardam vários itens juntos e têm ferramentas prontas:
+   - .append(x) adiciona no fim; .remove(x) tira um item;
+   - lista[:7] são os 7 primeiros; lista[-7:] são os 7 últimos; lista[-1] é
+     o último;
+   - len() conta, sum() soma, min()/max() acham o menor/maior;
+   - "a.b.c".split(".") transforma texto em lista;
+   - [x >= 4 for x in notas] cria uma nova lista a partir de outra.
+
+---------------------------------------------------------------------
+AS PEGADINHAS QUE MAIS DERAM TRABALHO
+---------------------------------------------------------------------
+- ORDEM DAS CÉLULAS: no notebook, uma célula só enxerga o que as células
+  anteriores já criaram. Se der "name ... is not defined", quase sempre é
+  porque faltou rodar uma célula de cima.
+- CAMINHO DOS ARQUIVOS: o caminho mostrado no tutorial pode estar
+  desatualizado. Se der FileNotFoundError, liste os arquivos com
+  os.walk('/kaggle/input') e use o caminho real
+  (aqui: /kaggle/input/competitions/titanic/).
+- "SAVE & RUN ALL" É MAIS RIGOROSO: ele roda o notebook inteiro do zero e
+  falha com qualquer célula quebrada ou esquecida. Antes de salvar, teste com
+  "Restart & Run All". Quando falhar, abra "View logs" e procure a célula
+  que deu erro.
+- ÍNDICES E DENOMINADORES: no exercício do crescimento de usuários, o erro
+  era contar o ano de comparação errado (índice) e dividir pelo valor errado.
+  Quando um cálculo der um número estranho, confira com um exemplo feito
+  à mão.
+- DECIMAIS NÃO SÃO EXATOS: 15.1 - 15 pode dar 0.0999999... É normal em
+  qualquer linguagem; não é bug seu.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Calculei segundos em 4 anos e nascimentos por dia.
+- Escrevi funções para estimar preço de casas, custo de tinta, custo de anel
+  com gravação, conta de água, conta de celular e crescimento de usuários.
+- Converti notas em letras (A a F).
+- Calculei médias, máximos e mínimos de clientes de um restaurante.
+- Usei uma função escrita por outras pessoas (get_labels) para ler tabelas
+  nutricionais - e essa é uma habilidade importante: no dia a dia você vai
+  usar muito código que não escreveu.
+- No bônus, treinei meu primeiro modelo de machine learning, um Random
+  Forest, no Titanic e submeti o resultado: 0.77511 de pontuação.
+
+---------------------------------------------------------------------
+O QUE ESSE MODELO DO TITANIC SIGNIFICA
+---------------------------------------------------------------------
+O modelo é como um conjunto de "árvores" de perguntas (a pessoa era mulher?
+estava na 1ª classe? tinha família a bordo?) que votam se o passageiro
+sobreviveu ou não. Ele acertou 77,5% dos casos que nunca tinha visto.
+Só olhar o sexo já acertava 76,6%, então o modelo foi um pouco melhor, mas
+ainda tem muito a melhorar usando mais colunas (como idade e preço da
+passagem). Isso é o assunto do curso Intro to Machine Learning.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Variável = caixinha com nome; função = receita reutilizável.
+2. True = 1 e False = 0 (por isso dá para somar e multiplicar booleanos).
+3. if / elif / else: o Python para no primeiro caso verdadeiro.
+4. Listas: fatiar com [:7] e [-7:], e usar len, sum, min, max.
+5. Deu erro? Leia a mensagem inteira; muitas vezes é só a ordem das
+   células ou o caminho de um arquivo.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+Curso de Python -> Intro to Machine Learning (para entender o código do
+Titanic de verdade e melhorar a nota) -> demais cursos do Kaggle, usando o
+mesmo fluxo de trabalho.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

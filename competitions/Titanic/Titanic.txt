@@ -1,0 +1,119 @@
+=====================================================================
+COMPETIÇÃO "TITANIC - MACHINE LEARNING FROM DISASTER" (KAGGLE)
+=====================================================================
+
+Data: 24/11/2026
+Tipo: Getting Started (competição oficial de treinamento)
+Link: https://www.kaggle.com/c/titanic
+Notebook: Getting Started with Titanic
+Ponto de partida: exercício bônus do curso 01, Intro to Programming
+
+
+---------------------------------------------------------------------
+O DESAFIO
+---------------------------------------------------------------------
+Prever quais passageiros sobreviveram ao naufrágio.
+- Alvo: Survived (1 = sobreviveu, 0 = não sobreviveu). É um problema de
+  classificação.
+- Métrica: acurácia, a proporção de acertos. Quanto MAIOR, melhor.
+
+
+---------------------------------------------------------------------
+OS DADOS
+---------------------------------------------------------------------
+- train.csv: 891 passageiros, com a resposta (Survived).
+- test.csv: 418 passageiros, sem a resposta.
+- gender_submission.csv: exemplo de envio, que prevê que todas as mulheres
+  sobreviveram e todos os homens morreram.
+
+Padrão observado no treino:
+    mulheres que sobreviveram: 0,7420 (74,2%)
+    homens que sobreviveram:   0,1889 (18,9%)
+
+
+---------------------------------------------------------------------
+O MODELO E O RESULTADO
+---------------------------------------------------------------------
+- Random Forest com 100 árvores, max_depth=5 e random_state=1.
+- Colunas usadas: Pclass, Sex, SibSp e Parch.
+- Código do tutorial oficial da competição.
+- Envio: "Getting Started with Titanic - Version 3".
+- PUBLIC SCORE: 0.77511 (cerca de 77,5% de acerto).
+- Referência: o envio baseado só no sexo fica em torno de 0.76555 (valor
+  citado de memória, não enviado por mim).
+
+
+---------------------------------------------------------------------
+DESAFIOS
+---------------------------------------------------------------------
+1. FileNotFoundError ao carregar os dados
+   - O tutorial usava /kaggle/input/titanic/, mas os arquivos estavam em
+     /kaggle/input/competitions/titanic/.
+   - Solução: listar os arquivos com os.walk('/kaggle/input') e corrigir os
+     caminhos.
+
+2. Save & Run All falhando
+   - As versões 1 e 2 falharam, mesmo com o código funcionando na tela.
+   - O log mostrou uma célula antiga ("In [2]") ainda com o caminho errado.
+   - Solução: corrigir ou apagar a célula antiga. A versão 3 funcionou.
+
+3. Encontrar a pontuação
+   - A aba Submissions só apareceu depois do primeiro envio.
+
+
+---------------------------------------------------------------------
+APRENDIZADOS
+---------------------------------------------------------------------
+- O fluxo de uma competição: entrar, aceitar as regras, criar o notebook,
+  carregar os dados, treinar, gerar o submission.csv, salvar a versão e
+  submeter.
+- O Save & Run All roda tudo do zero: qualquer célula quebrada derruba a
+  versão. O log ("View logs") mostra onde foi.
+- Um padrão simples (o sexo) já gera um bom ponto de partida.
+- Random Forest: várias árvores votam, e a maioria decide.
+- Naquele momento o código foi copiado do tutorial; o entendimento veio
+  depois, no curso Intro to Machine Learning.
+
+
+---------------------------------------------------------------------
+CÓDIGO PRINCIPAL
+---------------------------------------------------------------------
+    import pandas as pd
+    from sklearn.ensemble import RandomForestClassifier
+
+    train_data = pd.read_csv("/kaggle/input/competitions/titanic/train.csv")
+    test_data = pd.read_csv("/kaggle/input/competitions/titanic/test.csv")
+
+    women = train_data.loc[train_data.Sex == 'female']["Survived"]
+    print("% of women who survived:", sum(women)/len(women))
+
+    men = train_data.loc[train_data.Sex == 'male']["Survived"]
+    print("% of men who survived:", sum(men)/len(men))
+
+    y = train_data["Survived"]
+    features = ["Pclass", "Sex", "SibSp", "Parch"]
+    X = pd.get_dummies(train_data[features])
+    X_test = pd.get_dummies(test_data[features])
+
+    model = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=1)
+    model.fit(X, y)
+    predictions = model.predict(X_test)
+
+    output = pd.DataFrame({'PassengerId': test_data.PassengerId,
+                           'Survived': predictions})
+    output.to_csv('submission.csv', index=False)
+    print("Your submission was successfully saved!")
+
+
+---------------------------------------------------------------------
+IDEIAS PARA UMA PRÓXIMA TENTATIVA
+---------------------------------------------------------------------
+- Separar dados de validação antes de enviar.
+- Usar mais colunas, como Age, Fare e Embarked, tratando os valores
+  ausentes.
+- Mudar uma coisa de cada vez e comparar.
+- Meta: superar 0.77511.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

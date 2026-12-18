@@ -1,0 +1,352 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "TIME SERIES" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 30/11/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, pandas, numpy, scikit-learn
+(LinearRegression, Ridge, KNeighborsRegressor, RegressorChain,
+train_test_split, mean_squared_log_error), statsmodels
+(DeterministicProcess, CalendarFourier), XGBoost (XGBRegressor), matplotlib
+
+Objetivo do processo:
+  aprender a aplicar machine learning a previsões (forecasting) com séries
+  temporais.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (6 lições):
+  1. Linear Regression With Time Series
+  2. Trend
+  3. Seasonality
+  4. Time Series as Features
+  5. Hybrid Models
+  6. Forecasting With Machine Learning
+
+Observação: nas questões de código, segui adiante sem colar a mensagem do
+check(). O curso foi concluído até a mensagem final ("Congratulations").
+
+---------------------------------------------------------------------
+LIÇÃO 1 - LINEAR REGRESSION WITH TIME SERIES
+---------------------------------------------------------------------
+Dados: vendas de livros (Hardcover) e, depois, a série average_sales (média
+diária de vendas da Store Sales).
+- Q1 (conceitual): reta Hardcover = 3.33 * Time + 150.5. Em 6 dias, a
+  mudança média é 6 * 3.33 = 19.98.
+- Q2 (conceitual): duas séries geradas com target = ±0.95 * lag_1 + erro.
+  Series 1 (suave, mantém o sinal) = +0.95; Series 2 (zigue-zague) = -0.95.
+- Q3: time dummy e regressão linear:
+    time = np.arange(len(df.index))
+    X = df.loc[:, ['time']]; y = df.loc[:, 'sales']
+- Q4: lag feature:
+    lag_1 = df['sales'].shift(1)
+    model = LinearRegression().fit(X, y)
+    y_pred = pd.Series(model.predict(X), index=X.index)
+
+---------------------------------------------------------------------
+LIÇÃO 2 - TREND
+---------------------------------------------------------------------
+- Q1: média móvel para estimar a tendência de food_sales (dados mensais):
+    food_sales.rolling(window=12, center=True, min_periods=6).mean()
+- Q2 (conceitual): a curva dobra para cima, então serve um polinômio de
+  ordem 2. Uma exponencial pode ser ainda melhor (crescimento percentual).
+- Q3: tendência cúbica com o DeterministicProcess:
+    dp = DeterministicProcess(index=y.index, order=3)
+    X = dp.in_sample()
+    X_fore = dp.out_of_sample(steps=90)
+- Q4 (conceitual): polinômios de ordem alta (t ** 11) disparam fora do
+  período de treino, e a previsão fica sem confiança.
+
+---------------------------------------------------------------------
+LIÇÃO 3 - SEASONALITY
+---------------------------------------------------------------------
+- Q1 (conceitual): sazonalidade semanal forte, com componentes mensais e
+  quinzenais (o setor público do Equador paga nos dias 15 e no último dia
+  do mês).
+- Q2: indicadores semanais e Fourier mensal de ordem 4:
+    fourier = CalendarFourier(freq='M', order=4)
+    DeterministicProcess(..., seasonal=True, additional_terms=[fourier], ...)
+    X = dp.in_sample()
+- Q3 (conceitual): o periodograma da série dessazonalizada não tem picos
+  grandes, então o modelo captou a sazonalidade.
+- Q4: features de feriados (one-hot):
+    X_holidays = pd.get_dummies(holidays, dtype=float)
+  Depois, o modelo foi treinado com os feriados (célula de visualização).
+- Envio opcional para a competição Store Sales (detalhes no fim desta
+  parte): V1 = 0.51090.
+
+---------------------------------------------------------------------
+LIÇÃO 4 - TIME SERIES AS FEATURES
+---------------------------------------------------------------------
+Dados: vendas de material escolar e de escritório (supply_sales).
+- Q1: média móvel de 7 dias para ver ciclos:
+    y_ma = y.rolling(7, center=True).mean()
+- Q2 (conceitual): no correlograma, o lag 1 é significativo (e talvez o
+  lag 8). O lag plot indica uma relação principalmente linear.
+- Q3 (conceitual): lags e leads de onpromotion têm correlação com as
+  vendas. Os leads podem ser usados porque a empresa decide as promoções com
+  antecedência (não há vazamento).
+- Q4: features:
+    X_lags = make_lags(y_deseason, lags=1)
+    X_promo = pd.concat([make_lags(onpromotion, lags=1), onpromotion,
+                         make_leads(onpromotion, leads=1)], axis=1)
+  A célula seguinte deu erro (NaN no fit). Corrigido com X.dropna() e
+  align antes do train_test_split. Resultado:
+    Training RMSLE ..... 0.83417
+    Validation RMSLE ... 1.17316
+- Q5: estatísticas móveis sem vazamento (alvo deslocado um dia e janela à
+  direita):
+    median_14 = y_lag.rolling(14).median()
+    std_7 = y_lag.rolling(7).std()
+    promo_7 = onpromo.rolling(7, center=True).sum()
+
+---------------------------------------------------------------------
+LIÇÃO 5 - HYBRID MODELS
+---------------------------------------------------------------------
+- Q1: método fit da classe BoostedHybrid: model_1 treina em X_1; o resíduo
+  (y - y_fit) passa para o formato longo (stack) e o model_2 treina nele
+  com X_2.
+- Q2: método predict: previsão do model_1 (stack) + previsão do model_2,
+  depois unstack.
+- Q3: BoostedHybrid(model_1=LinearRegression(), model_2=XGBRegressor()),
+  fit(X_1, X_2, y) e predict(X_1, X_2), com clip(0.0).
+- Exploração: outras combinações (Ridge + KNeighborsRegressor, sugeridas
+  também Ridge + ExtraTrees e LinearRegression + RandomForest).
+- Q4: só o check().
+
+---------------------------------------------------------------------
+LIÇÃO 6 - FORECASTING WITH MACHINE LEARNING
+---------------------------------------------------------------------
+- Q1: associar tarefas a datasets (passos, lags e lead time):
+    task_a = 2  (3 passos, 4 lags, lead time 2: lags começam em y_lag_2)
+    task_b = 1  (1 passo, 3 lags, lead time 1)
+    task_c = 3  (3 passos, 4 lags, lead time 1)
+- Q2 (conceitual): na Store Sales, a origem é 15/08/2017 e o horizonte vai
+  de 16/08 a 31/08/2017: 16 passos com lead time de 1 dia.
+- Q3: dataset multistep:
+    X = make_lags(y, lags=4).dropna()
+    y = make_multistep_target(y, steps=16).dropna()
+- Q4: estratégia DirRec: model = RegressorChain(XGBRegressor())
+
+---------------------------------------------------------------------
+COMPETIÇÃO STORE SALES - TIME SERIES FORECASTING (30/11/2026)
+---------------------------------------------------------------------
+Registro completo em Competitions/Store_Sales/Store_Sales.txt.
+Métrica: RMSLE (menor é melhor). Prever 16 dias de 1782 séries (54 lojas x
+33 famílias).
+- Envio 1 - notebook "Exercise: Seasonality", Version 1: regressão linear
+  com tendência, dummies semanais, Fourier mensal e Ano Novo. Tirei o
+  infer_datetime_format, cortei negativos (clip) e conferi o formato
+  (28512, 2). Score: 0.51090.
+- Envio 2 - notebook "Store Sales - Hybrid Forecasting", Version 1:
+  híbrido (linear em log1p + XGBoost nos resíduos, com promoções).
+  Validação 0,54741 contra 0,57738 de um modelo parecido com o envio 1.
+  Score: 0.50866.
+- Envio 3 - mesmo notebook, Version 2: estratégia Direct (16 XGBoosts,
+  um por dia), com origens semanais e features de lags, médias móveis,
+  padrão do dia da semana e promoções. Validação na mesma janela: 0,41901
+  contra 0,55738 do envio 2. Score: 0.39539 (MELHOR).
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+1. FutureWarning do learntools (todas as lições)
+   - Sintoma: "The argument 'infer_datetime_format' is deprecated", vindo de
+     learntools/time_series/checking_utils.py.
+   - Causa: o corretor do Kaggle usa um argumento antigo do pandas.
+   - Solução: no começo da célula de setup, antes de importar o learntools:
+       warnings.filterwarnings("ignore", category=FutureWarning,
+                               module="learntools")
+
+2. O mesmo aviso na célula de envio (Lição 3)
+   - Causa: desta vez o argumento estava no código do próprio exercício, e o
+     filtro do learntools não pega.
+   - Solução: remover o infer_datetime_format=True do pd.read_csv.
+
+3. FutureWarning "'M' is deprecated, use 'ME'" (Lição 4 em diante)
+   - Causa: o statsmodels chama o pandas com 'M' ao criar o CalendarFourier.
+   - Solução: filtrar só essa mensagem, sem trocar 'M' por 'ME' (o índice é
+     um PeriodIndex, em que 'M' ainda é o certo):
+       warnings.filterwarnings("ignore", category=FutureWarning,
+                               message="'M' is deprecated")
+
+4. "Input X contains NaN" no LinearRegression (Lição 4)
+   - Causa: o lag deixa o primeiro dia vazio e o lead deixa o último vazio.
+   - Solução: X = X.dropna() e y, X = y.align(X, join='inner') antes do
+     train_test_split. A correção foi feita na célula do treino, para não
+     mexer na célula avaliada pelo check().
+
+5. Cuidados preventivos
+   - pd.get_dummies devolve True/False nas versões novas do pandas; usei
+     dtype=float para o fillna(0.0) não misturar tipos.
+   - Previsões negativas: clip(lower=0.0), porque não existe venda negativa
+     e a RMSLE usa logaritmo.
+
+6. Erro no template
+   - O comentário da Q5 da Lição 4 diz "28-day mean", mas o código usa 7
+     dias. Não muda nada.
+
+7. Na competição Store Sales
+   - A validação do envio 2 prometeu 5% de ganho, e o leaderboard deu 0,4%.
+     No envio 3, comparei os dois modelos na mesma janela, e a previsão
+     (25%) ficou perto do ganho real (22%).
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+FEATURES DE TEMPO
+- Time dummy: np.arange(len(df.index)).
+- Lag: serie.shift(1). Lead: serie.shift(-1).
+- DeterministicProcess(index=y.index, constant=True, order=N,
+  seasonal=True, additional_terms=[CalendarFourier(freq='M', order=4)],
+  drop=True)
+  - in_sample(): features das datas de treino.
+  - out_of_sample(steps=N): features das datas futuras.
+- pd.get_dummies(holidays, dtype=float) para feriados.
+
+MÉDIAS E ESTATÍSTICAS MÓVEIS
+- Tendência: rolling(janela >= estação, center=True, min_periods=metade).
+- Ciclos: janela curta (7 dias) apaga só o padrão semanal.
+- Como feature: usar o alvo com shift(1) e a janela à direita (padrão),
+  para não usar o futuro. Features conhecidas com antecedência (promoções)
+  podem usar center=True.
+
+GRÁFICOS DE DIAGNÓSTICO
+- Seasonal plot e periodograma: mostram quais estações existem.
+- Correlograma (PACF) e lag plot: mostram quais lags são úteis.
+
+MODELOS HÍBRIDOS
+- model_1 (linear) aprende tendência e sazonalidade e consegue extrapolar.
+- model_2 (XGBoost, árvores) aprende o resíduo e capta não linearidades.
+- Previsão final = previsão do model_1 + previsão do model_2.
+- stack() passa do formato largo (uma coluna por série) para o longo;
+  unstack() faz o contrário.
+
+ESTRATÉGIAS DE PREVISÃO MULTISTEP
+- Multioutput: um modelo que prevê todos os passos de uma vez.
+- Direct: um modelo por passo (MultiOutputRegressor).
+- Recursive: um modelo, e as previsões viram lags dos passos seguintes.
+- DirRec: um modelo por passo, recebendo as previsões dos anteriores
+  (RegressorChain).
+- Origem, horizonte e lead time definem o dataset: o primeiro lag usado é
+  igual ao lead time.
+
+VALIDAÇÃO
+- train_test_split(..., shuffle=False): a validação vem depois do treino.
+- RMSLE = mean_squared_log_error(y, y_pred) ** 0.5.
+
+AMBIENTE KAGGLE
+- Cada lição é um notebook novo: os dois filtros de aviso vão no começo da
+  célula de setup, sempre.
+- Dá para enviar para a competição direto do notebook do exercício, se ele
+  for leve e tiver os dados da competição.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Este curso ensinou a prever o futuro com dados organizados no tempo, como as
+vendas diárias de uma rede de mercados do Equador. A ideia central é que o
+modelo não sabe que o tempo existe: é você quem transforma o tempo em
+colunas (contador de dias, dia da semana, ondas mensais, feriados, vendas de
+ontem). Com essas colunas, uma regressão linear comum ou um XGBoost passam a
+prever séries temporais. No meio do curso, fiz o primeiro envio para a
+competição Store Sales.
+
+---------------------------------------------------------------------
+AS PEÇAS DE UMA SÉRIE TEMPORAL, COM ANALOGIAS
+---------------------------------------------------------------------
+1) TENDÊNCIA: a direção de longo prazo.
+   Como a maré subindo devagar ao longo do dia. Para ver, use uma média
+   móvel longa. Para modelar, use o "contador de tempo" (0, 1, 2, ...) e,
+   se precisar, o quadrado e o cubo dele.
+
+2) SAZONALIDADE: o que se repete no calendário.
+   Como o movimento de um restaurante: cheio no sábado, vazio na segunda.
+   Para poucos períodos (dias da semana), use uma coluna 0/1 por dia. Para
+   muitos (dias do mês), use ondas de seno e cosseno (Fourier), que são
+   mais econômicas.
+
+3) CICLOS E DEPENDÊNCIA SERIAL: o passado recente influencia o presente.
+   Como o humor: um dia bom costuma vir depois de outro dia bom, mas sem
+   data marcada. Para modelar, use lags (o valor de ontem, de anteontem).
+
+4) INDICADORES ANTECEDENTES: algo que avisa o futuro.
+   Promoções são decididas antes, então dá para usar até as de amanhã.
+
+5) MODELO HÍBRIDO: dois modelos em dupla.
+   O linear desenha a tendência e o calendário (e consegue continuar a linha
+   para o futuro). O XGBoost corrige o que sobrou, os detalhes.
+
+6) PREVER VÁRIOS DIAS: quatro jeitos.
+   Um modelo que prevê tudo de uma vez; um modelo por dia; um modelo que
+   reusa as próprias previsões; ou uma cadeia de modelos, um por dia, em que
+   cada um vê o palpite dos anteriores (DirRec).
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Polinômio de ordem alta encaixa bem no passado e dispara no futuro.
+- Média móvel para ver tendência: janela do tamanho da estação ou maior.
+- Feature móvel do alvo: sempre com shift(1) e sem center, senão o modelo
+  "vê" o dia que vai prever (vazamento).
+- Lags e leads deixam linhas vazias (NaN) nas pontas: tire antes do fit.
+- Validação de série temporal não se embaralha: os últimos dias ficam para
+  validar.
+- O primeiro lag possível depende do lead time (quanto tempo antes a
+  previsão é feita).
+- Vendas não são negativas: corte as previsões em zero.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Modelei tendência, sazonalidade semanal e mensal e feriados das vendas
+  médias da Store Sales.
+- Descobri, pelo periodograma, um padrão quinzenal que bate com o dia do
+  pagamento do setor público do Equador.
+- Usei lags, promoções (de ontem, hoje e amanhã) e estatísticas móveis
+  como features.
+- Montei um modelo híbrido (regressão linear + XGBoost) e uma cadeia de
+  XGBoosts para prever 16 dias.
+- Fiz três envios para a competição Store Sales (RMSLE, menor é melhor):
+  0.51090 (modelo da Lição 3), 0.50866 (híbrido) e 0.39539 (16 XGBoosts com
+  lags e médias móveis, a estratégia Direct da Lição 6).
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Série temporal = tendência + sazonalidade + ciclos + ruído.
+2. O modelo não entende o tempo: o tempo vira colunas (contador, calendário,
+   lags).
+3. Nunca deixe o futuro entrar nas features (shift, janela à direita,
+   validação sem embaralhar).
+4. Híbrido: o linear extrapola a tendência e o XGBoost corrige o resto.
+5. Antes de modelar, defina origem, horizonte e lead time.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Store Sales encerrada com 0.39539. Ideias para uma volta (LightGBM, mais
+  histórico, feriados locais) estão no registro da competição.
+- Próximo curso: Intro to Deep Learning (12), pré-requisito de Computer
+  Vision e Game AI.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

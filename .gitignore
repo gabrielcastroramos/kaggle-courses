@@ -1,0 +1,25 @@
+# Competition data (Kaggle rules) and large files
+*.zip
+*.parquet
+*.h5
+*.keras
+*.pt
+*.pth
+*.ckpt
+input/
+working/
+
+# Credentials
+kaggle.json
+.env
+*recovery-codes*
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

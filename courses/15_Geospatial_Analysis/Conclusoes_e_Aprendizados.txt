@@ -1,0 +1,396 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "GEOSPATIAL ANALYSIS" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 02/12/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, GeoPandas, shapely (Point, LineString,
+MultiPolygon), pyproj (CRS), folium (Map, Marker, Circle, PolyLine, HeatMap,
+Choropleth, MarkerCluster, GeoJson, LatLngPopup), geocodificação (Nominatim),
+scipy (cKDTree)
+
+Objetivo do processo:
+  aprender a ler, transformar e visualizar dados com localização
+  geográfica.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (5 lições + 1 bônus):
+  1. Your First Map
+  2. Coordinate Reference Systems
+  3. Interactive Maps
+  4. Manipulating Geospatial Data
+  5. Proximity Analysis
+  Bônus: US Vaccine Tracker (feito, com extensão em choropleth)
+  Competição depois do curso: New York City Taxi Fare Prediction (baseline
+  com fins institucionais, focada em velocidade).
+
+Observação: nenhuma questão voltou com erro de check(). Em todas as
+lições, a célula de setup recebeu filtros de aviso (ver a Parte 2).
+
+---------------------------------------------------------------------
+Lição 1 - Your First Map (empréstimos da Kiva nas Filipinas)
+---------------------------------------------------------------------
+- Q1: world_loans = gpd.read_file(loans_filepath) (shapefile .shp; os
+  arquivos .shx, .dbf e .prj da mesma pasta são lidos junto).
+- Q2: mapa-múndi em camadas: world.plot(...) devolve o ax e
+  world_loans.plot(ax=ax, markersize=2) desenha os empréstimos por cima.
+- Q3: PHL_loans = world_loans.loc[world_loans.country == "Philippines"].copy().
+- Q4a: ilhas das Filipinas (arquivo KML, com o driver 'KML' habilitado) e os
+  empréstimos por cima.
+- Q4b (conceitual): Mindoro, ilha grande no centro do país sem nenhum
+  empréstimo, é boa candidata para recrutar novos Field Partners.
+
+---------------------------------------------------------------------
+Lição 2 - Coordinate Reference Systems (aves purple martin)
+---------------------------------------------------------------------
+- Q1: birds = gpd.GeoDataFrame(birds_df, geometry=gpd.points_from_xy(
+  birds_df["location-long"], birds_df["location-lat"])) e birds.crs =
+  {'init': 'epsg:4326'} (11 aves no dataset). Mantive a sintaxe antiga do
+  enunciado, porque o check() pode comparar o CRS.
+- Q2: mapa das Américas com todos os pontos das aves.
+- Q3: end_gdf igual ao start_gdf, trocando x[0] por x[-1] (último ponto de
+  cada ave).
+- Q4: mapa com partidas (vermelho), trajetos (LineString, cmap='tab20b') e
+  chegadas (preto). As aves saem do leste da América do Norte e terminam na
+  América do Sul.
+- Q5: protected_areas = gpd.read_file(...) (áreas protegidas da América do
+  Sul).
+- Q6: mapa das áreas protegidas sobre os países (alpha=0.4).
+- Q7: totalArea = sum(south_america.geometry.to_crs(epsg=3035).area) / 10**6.
+  Áreas protegidas em terra: 5.396.761,91 km². Resultado: cerca de 30,39% da
+  América do Sul é protegida (o total, deduzido dessa conta, fica perto de
+  17,8 milhões de km²).
+- Q8: mapa das aves ao sul do equador (birds.geometry.y < 0) sobre as áreas
+  protegidas não marinhas (MARINE != '2'). Muitas aves passam o inverno fora
+  das áreas protegidas.
+
+---------------------------------------------------------------------
+Lição 3 - Interactive Maps (terremotos no Japão)
+---------------------------------------------------------------------
+- Q1a: HeatMap dos terremotos sobre as fronteiras das placas (PolyLine).
+- Q1b: sim, os terremotos coincidem com as fronteiras das placas.
+- Q2a: um folium.Circle por terremoto, com cor pela profundidade (verde < 50
+  km, laranja < 100 km, vermelho-escuro >= 100 km).
+- Q2b: no norte do Japão, terremotos perto das fronteiras são mais rasos e os
+  mais distantes são mais profundos (subducção). O padrão aparece também no
+  litoral oeste da América do Sul, mas não vale em todo lugar (China,
+  Mongólia, Rússia).
+- Q3a: Choropleth da densidade populacional por prefeitura
+  (geo_data=prefectures['geometry'].__geo_interface__, data=stats['density'],
+  key_on="feature.id"). A área foi calculada em EPSG:32654 (metros).
+- Q3b: Tóquio, Kanagawa e Osaka são as mais densas, todas no centro do país.
+- Q4a: choropleth de densidade + círculos de terremotos com raio
+  Magnitude**5.5 (metros) e cor vermelha acima de 6,5.
+- Q4b (sem resposta única): Tóquio (muito densa), Osaka (terremoto mais forte)
+  ou Kanagawa (densa, com litoral longo e risco de tsunami).
+
+---------------------------------------------------------------------
+Lição 4 - Manipulating Geospatial Data (Starbucks na Califórnia)
+---------------------------------------------------------------------
+- Q1: geocodificação das 5 lojas de Berkeley sem coordenadas: função
+  my_geocoder (geolocator.geocode(endereco).point) devolvendo uma pd.Series
+  com Latitude e Longitude, aplicada às linhas e gravada com
+  starbucks.update(...). O Nominatim deste exercício é uma imitação do
+  learntools (não usa o serviço real).
+- Q2a: um Marker por loja de Berkeley. Q2b: as 5 caem em Berkeley.
+- Q3: CA_stats = CA_counties.merge(CA_pop.join([CA_high_earners,
+  CA_median_age]).reset_index(), on="GEOID") (o GeoDataFrame à esquerda,
+  para manter a geometria).
+- Q4: sel_counties com três critérios obrigatórios (&) e um grupo de três
+  alternativos (|), cada comparação entre parênteses.
+- Q5: num_stores = len(gpd.sjoin(starbucks_gdf, sel_counties)) (spatial join).
+  O valor não foi mostrado (pela solução do curso, citada de memória,
+  cerca de 1043).
+- Q6: MarkerCluster com as lojas selecionadas.
+
+---------------------------------------------------------------------
+Lição 5 - Proximity Analysis (colisões e hospitais em Nova York)
+---------------------------------------------------------------------
+- Q1: HeatMap das colisões (dropna nas coordenadas).
+- Q2: um Marker por hospital, com o nome no popup.
+- Q3: buffer de 10000 em volta de cada hospital, unary_union dos círculos e
+  outside_range = colisões fora dessa área (~collisions.geometry.within(...)).
+  Resultado: 15,12% das colisões estavam fora do alcance.
+- Q4: best_hospital(local) =
+  hospitals.loc[hospitals.geometry.distance(local).idxmin(), 'name'].
+  Teste: CALVARY HOSPITAL INC (confere com o enunciado).
+- Q5: highest_demand = outside_range.geometry.apply(best_hospital)
+  .value_counts().idxmax() (valor não mostrado; pela solução do
+  curso, citada de memória, JAMAICA HOSPITAL MEDICAL CENTER).
+- Q6: dois hospitais novos para baixar a porcentagem para menos de 10%.
+  * Tentativa 1 (coordenadas da solução do curso, no Queens: 40.6714,
+    -73.8492 e 40.6702, -73.7612): 9,12%.
+  * Tentativa 2 (busca gulosa com scipy cKDTree, usando as próprias colisões
+    descobertas como candidatas, para o hospital não cair na água): 40.6810,
+    -73.7587 (St. Albans/Springfield Gardens) e 40.6734, -73.8565 (Ozone
+    Park). Estimativa da busca: 8,45%; resultado do corretor: 8,45%, com o
+    check() aprovado.
+
+---------------------------------------------------------------------
+Bônus - US Vaccine Tracker (projeto aberto, sem check())
+---------------------------------------------------------------------
+- Notebook de exemplo (Copy & Edit, internet ligada): população por estado
+  (censo de 2019, com latitude e longitude da capital) + vacinados por estado
+  (Our World in Data, CSV no GitHub).
+- Correções no código original:
+  * ele filtrava os dados de "ontem", mas a série parou em 10/05/2023 (fim da
+    publicação pelo CDC), então a tabela sairia vazia. Passei a usar o
+    registro mais recente de cada estado (sort_values("date") +
+    groupby("location").tail(1));
+  * Nova York sumia no merge, porque o OWID usa "New York State" e o censo
+    usa "New York". Renomeado antes do merge;
+  * o mapa era exibido com v_map (pode não aparecer no Kaggle): passou a usar
+    embed_map, e o tooltip passou a mostrar o nome do estado.
+- Resultado: 51 estados (50 + District of Columbia), dados de 10/05/2023.
+  80,91% da população dos EUA com pelo menos uma dose (people_vaccinated /
+  população de 2019).
+- Extensão ("Your turn"): mapa choropleth por estado.
+  * Contornos dos estados baixados do GeoJSON de exemplo do folium (50
+    estados, sem o DC); ligação pelo nome (key_on="feature.properties.name").
+  * Tooltip com o estado e a porcentagem (gravada nas propriedades do
+    GeoJSON).
+  * 4 valores acima de 100%: District of Columbia 118,55%, Massachusetts
+    107,27%, Rhode Island 106,36% e Connecticut 102,94% (vacinas aplicadas em
+    moradores de outros estados + população de 2019). Tratamento: cores
+    limitadas a 100% (clip) e valor real no tooltip, com uma nota.
+  * O DC, sem contorno no GeoJSON, entrou como CircleMarker.
+  * Mais altos: DC, Massachusetts, Rhode Island, Connecticut e Vermont
+    (99,99%). Mais baixos: Wyoming (61,12%), Mississippi (61,80%), Louisiana
+    (62,90%), Idaho (64,13%) e Indiana (64,62%).
+
+---------------------------------------------------------------------
+Competição - New York City Taxi Fare Prediction (depois do curso)
+---------------------------------------------------------------------
+- Playground de 2018, encerrada: envio como Late Submission (tem score, não
+  entra no ranking). Escolhida porque a tarifa depende das coordenadas.
+- Objetivo: baseline mínima com fins institucionais, com foco em velocidade,
+  e não em posição no ranking. Uma célula de 7,6 s no notebook "NYC Taxi Fare -
+  Baseline"; CSV baixado do Output e enviado à mão.
+- O que foi feito: amostra de 500 mil corridas (489.390 depois da limpeza),
+  filtro espacial por caixa de coordenadas de NYC, distância haversine, hora,
+  dia da semana, ano, passageiros e coordenadas cruas; LightGBM com 300
+  árvores.
+- Resultado: RMSE de validação 3,711; score do envio 3.34054 (RMSE; menor é
+  melhor; o Kaggle mostrou só este valor).
+- Num cenário real, para um resultado competitivo: muito mais dados (leitura
+  em blocos), distâncias até aeroportos e Manhattan, direção da corrida,
+  clusters de regiões, feriados, validação cruzada com early stopping,
+  ajuste de hiperparâmetros e ensemble de modelos.
+- Registro completo: Competitions/NYC_Taxi_Fare/.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (sintoma, causa e solução)
+=====================================================================
+
+1) FutureWarning do gpd.datasets
+   - Sintoma: "The geopandas.dataset module is deprecated..." no setup (vindo
+     do learntools) e depois numa célula minha (Lição 1, Q2).
+   - Causa: o módulo gpd.datasets está para sair do GeoPandas (o Kaggle usa
+     uma versão anterior à 1.0, em que ele ainda funciona).
+   - Solução: no setup, antes dos imports do learntools:
+     warnings.filterwarnings("ignore", category=FutureWarning,
+     module="learntools") e warnings.filterwarnings("ignore",
+     category=FutureWarning, message="The geopandas.dataset module is
+     deprecated"). O filtro por módulo sozinho não pegou o aviso da minha
+     célula; o filtro por mensagem pega dos dois lugares.
+
+2) FutureWarning do pyproj sobre '+init=<authority>:<code>'
+   - Sintoma: aviso ao usar crs = {'init': 'epsg:4326'} (no learntools e nos
+     enunciados).
+   - Causa: sintaxe antiga de CRS; o aviso é emitido de dentro do pyproj.
+   - Solução: warnings.filterwarnings("ignore", category=FutureWarning,
+     message=r"'\+init=<authority>:<code>' syntax is deprecated") (o message
+     é uma expressão regular, por isso o \+). Na Lição 5, Q6, o aviso voltou
+     mesmo com o filtro no setup (provavelmente alguma regra foi colocada na
+     frente durante o notebook; não confirmado). Repetir o filtro no topo da
+     própria célula resolveu.
+
+3) RuntimeWarning do pandas ao exibir tabelas (Lições 3 e 4)
+   - Sintoma: "invalid value encountered in greater/less" em format.py.
+   - Causa: exibir tabelas com NaN (terremotos com dados faltando; lojas de
+     Berkeley sem coordenadas).
+   - Solução: warnings.filterwarnings("ignore", category=RuntimeWarning,
+     module="pandas.io.formats.format") no setup (o mesmo dos cursos de SQL).
+
+4) "Access blocked" no fundo dos mapas do folium (Lições 4 e 5)
+   - Sintoma: os marcadores aparecem, mas o fundo mostra "App is not following
+     the tile usage policy of OpenStreetMap's volunteer run servers".
+   - Causa: folium.Map sem tiles= usa os servidores do OpenStreetMap, que
+     recusam pedidos sem identificação de origem (o mapa é um arquivo local
+     num IFrame do Kaggle).
+   - Solução: fundo do CARTO, com os mesmos dados do OSM:
+     tiles="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+     attr="&copy; OpenStreetMap contributors &copy; CARTO".
+     ('cartodbpositron' também funciona.) Na Lição 5, Q6, o mapa ficava na
+     parte "Do not modify": a meu pedido, foi trocada só a linha do
+     folium.Map, porque o check() roda antes do mapa.
+
+5) EPSG:2263 não está em metros
+   - O enunciado da Lição 5 diz metros, mas o EPSG:2263 usa pés (US feet).
+     Os "10 km" do exercício (buffer de 10000) são, na verdade, cerca de 3 km.
+     Mantido o 10000, porque o corretor usa essa conta.
+
+6) Bônus: tabela vazia e Nova York faltando
+   - Sintoma previsto: filtro pela data de ontem não acharia nada (a série
+     terminou em 10/05/2023); na saída original de 2021, Nova York já não
+     aparecia.
+   - Causa: dado que parou de ser atualizado; nomes diferentes entre as
+     fontes ("New York State" x "New York").
+   - Solução: último registro de cada estado e renomear antes do merge.
+
+7) Bônus: porcentagens acima de 100% e DC sem contorno
+   - Causa: numerador conta vacinas aplicadas no estado (inclui quem mora em
+     outro) e o denominador é a população de 2019; o GeoJSON tem só os 50
+     estados.
+   - Solução: clip(upper=100) na cor, valor real com nota no tooltip e o DC
+     como círculo.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (registro técnico)
+=====================================================================
+
+GeoPandas e geometria:
+- GeoDataFrame = DataFrame + coluna geometry (Point, LineString, Polygon,
+  MultiPolygon). Filtros e joins do pandas funcionam igual.
+- gpd.read_file lê shapefile (.shp com .shx, .dbf, .prj) e KML (com o driver
+  habilitado).
+- gpd.points_from_xy(longitude, latitude): x é a longitude.
+- Mapas estáticos em camadas: ax = fundo.plot(...); pontos.plot(ax=ax);
+  zorder controla quem fica por cima.
+- LineString a partir da lista de pontos de cada grupo (trajetos).
+
+Sistemas de coordenadas (CRS):
+- EPSG:4326 = latitude/longitude em graus (GPS).
+- .crs = ... só declara o sistema; .to_crs(...) converte as coordenadas.
+- Área, distância e buffer exigem um CRS em unidade de comprimento: EPSG:3035
+  (metros, Europa, usado para a América do Sul no exercício), EPSG:32654 (UTM,
+  Japão), EPSG:2263 (pés, Nova York).
+
+Mapas interativos (folium):
+- O folium usa (latitude, longitude), a ordem inversa do GeoPandas.
+- embed_map salva o mapa em HTML e mostra num IFrame.
+- HeatMap: concentração de eventos. Circle: um valor por ponto (cor e raio; o
+  raio é em metros). Choropleth: regiões coloridas por valor, ligadas pelo
+  índice (key_on="feature.id"). MarkerCluster: muitos pontos agrupados.
+  LatLngPopup: clique para ver as coordenadas.
+- Duas variáveis no mesmo mapa: choropleth para uma e círculos para a outra,
+  com escalas de cor diferentes.
+
+Manipulação e proximidade:
+- Geocodificação: texto -> coordenadas (Nominatim). No dia a dia, há limite
+  de pedidos.
+- df.update(outro) preenche casando índice e nome das colunas.
+- Join por atributo (merge pela chave) x spatial join (gpd.sjoin, pela
+  posição: ponto dentro do polígono).
+- buffer(d) cria a área a até d de cada geometria; unary_union funde as
+  áreas; within/contains testam se um ponto está dentro.
+- distance(...).idxmin() acha o vizinho mais próximo.
+- Para escolher locais que cobrem mais pontos: cKDTree com
+  query_ball_point(..., return_length=True) conta vizinhos sem calcular todas
+  as distâncias; a busca gulosa escolhe o melhor ponto, retira os cobertos e
+  repete.
+
+Dados reais (bônus):
+- Antes de confiar num notebook antigo, conferir se a fonte ainda é
+  atualizada e se a data usada existe.
+- Ao juntar fontes diferentes, contar as linhas antes e depois do merge:
+  nomes que não batem somem sem erro.
+- Choropleth com GeoJSON externo: key_on aponta para a propriedade que liga
+  ao dado; regiões sem contorno precisam de outra forma de aparecer.
+- Valores impossíveis (acima de 100%) pedem explicação e um limite na escala
+  de cores, sem apagar o dado real.
+
+Competição NYC Taxi Fare:
+- Haversine: distância sobre a esfera a partir de latitude/longitude; é a
+  feature principal para prever tarifa.
+- Filtro por caixa de coordenadas remove pontos no mar ou zerados.
+- Coordenadas cruas em modelos de árvore aprendem regiões caras sozinhas.
+- Dados enormes: começar com uma amostra (nrows) para ter uma baseline em
+  segundos.
+- Envio rápido sem commit: baixar o CSV do Output e enviar pela página.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (linguagem normal)
+=====================================================================
+
+A HISTÓRIA EM POUCAS LINHAS
+Aprendi a trabalhar com dados que têm endereço no mapa. Comecei desenhando
+pontos sobre países (empréstimos de uma ONG nas Filipinas), entendi por que o
+mesmo planeta pode ser "achatado" de vários jeitos (aves migrando entre as
+Américas), fiz mapas interativos (terremotos no Japão), transformei endereços
+em coordenadas e cruzei tabelas pela posição (Starbucks na Califórnia) e, no
+fim, medi distâncias para decidir onde construir hospitais em Nova York. No
+bônus, consertei um painel antigo de vacinação contra a COVID-19 nos EUA e fiz
+um mapa colorido por estado. Depois, fiz uma versão rapidinha da competição de
+tarifas de táxi de Nova York, só para ver as coordenadas virando previsão.
+
+AS IDEIAS DO CURSO, COM ANALOGIAS
+- GeoDataFrame: uma planilha em que cada linha tem também um "desenho"
+  (ponto, linha ou área).
+- Camadas: como folhas de papel vegetal empilhadas: países embaixo, pontos
+  por cima.
+- CRS: o "molde" usado para achatar a Terra numa folha. Graus servem para
+  dizer onde algo está; para medir área ou distância, é preciso um molde em
+  metros (ou pés).
+- Declarar x converter: .crs é colocar a etiqueta certa na caixa; .to_crs é
+  trocar o conteúdo da caixa.
+- HeatMap: uma foto noturna da cidade; onde brilha mais, há mais eventos.
+- Choropleth: o mapa de eleição, com cada região pintada pelo resultado.
+- Geocodificar: perguntar ao GPS "onde fica esta rua?".
+- Spatial join: em vez de casar duas tabelas pelo nome, casar pelo lugar
+  ("esta loja fica dentro deste condado").
+- Buffer: desenhar com compasso um círculo em volta de cada hospital.
+
+PEGADINHAS
+- GeoPandas usa (longitude, latitude); folium usa (latitude, longitude).
+- Calcular área em graus não faz sentido: converta antes (to_crs).
+- O EPSG:2263 está em pés, e não em metros (o curso diz metros).
+- O fundo do OpenStreetMap no folium pode aparecer bloqueado: use o CARTO.
+- No merge, o GeoDataFrame tem que ficar à esquerda para continuar sendo
+  GeoDataFrame.
+- Em filtros com & e |, cada comparação precisa de parênteses.
+- Avisos podem vir de bibliotecas (learntools, pyproj, pandas): filtrar pela
+  mensagem costuma ser mais seguro que pelo módulo.
+- Notebook antigo com "dados de ontem" pode quebrar quando a fonte para de
+  ser atualizada.
+- Nomes diferentes entre fontes ("New York State" x "New York") fazem linhas
+  sumirem no merge sem nenhum erro.
+
+O QUE FIZ DE CONCRETO
+- Mapa dos empréstimos da Kiva e sugestão de Mindoro para expandir.
+- Rotas das aves e a conta de que ~30% da América do Sul é protegida.
+- Mapas de terremotos x placas, profundidade e densidade no Japão.
+- Geocodificação, junções e seleção de condados para a Starbucks.
+- Hospitais em NYC: 15,12% das colisões descobertas; com dois hospitais
+  novos escolhidos por busca nos dados, 8,45% (meta: menos de 10%).
+- Bônus: rastreador de vacinação dos EUA (80,91% com pelo menos uma dose, em
+  10/05/2023) e mapa choropleth por estado, com tooltip, cores limitadas a
+  100% e o DC como círculo.
+- Competição NYC Taxi Fare: baseline de 7,6 s com distância haversine e
+  LightGBM, score 3.34054 (RMSE; menor é melhor). Feita para aprender, e não
+  para disputar posição. Para valer de verdade, faltariam mais dados,
+  distâncias até aeroportos, validação cruzada e ensemble.
+
+SE EU SÓ LEMBRAR DE 5 COISAS
+1. GeoDataFrame = tabela + geometria; mapas são camadas no mesmo ax.
+2. CRS: declarar (.crs) é diferente de converter (.to_crs); medir só em
+   metros/pés.
+3. folium: HeatMap para concentração, Circle para valor por ponto,
+   Choropleth para regiões, MarkerCluster para muitos pontos.
+4. sjoin cruza pela posição; buffer + union + within respondem "o que está a
+   até X daqui".
+5. distance + idxmin acha o mais próximo; para escolher locais, deixar os
+   dados escolherem (busca gulosa) é melhor que o olho.
+
+PRÓXIMOS PASSOS
+- Curso 16, Intro to AI Ethics, sem competição.

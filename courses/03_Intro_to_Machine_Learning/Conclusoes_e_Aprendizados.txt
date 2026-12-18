@@ -1,0 +1,291 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO MACHINE LEARNING" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 25/11/2026
+Plataforma: Kaggle Learn
+Linguagem e bibliotecas: Python, pandas, scikit-learn
+
+Objetivo do processo:
+  entender as ideias centrais de machine learning e construir os
+  primeiros modelos.
+
+Sobre os números deste documento: "(confirmado)" indica uma saída que eu vi
+no notebook ou no site. "(estimado)" indica um valor citado de
+memória e que não foi conferido por mim.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Cenário do curso: uma sociedade com um primo que investe em imóveis. Ele
+entra com o dinheiro, e eu com modelos que preveem o preço de casas.
+
+Estrutura do curso (7 lições):
+  1. How Models Work
+  2. Basic Data Exploration
+  3. Your First Machine Learning Model
+  4. Model Validation
+  5. Underfitting and Overfitting
+  6. Random Forests
+  7. Machine Learning Competitions
+
+---------------------------------------------------------------------
+LIÇÃO 1 - HOW MODELS WORK
+---------------------------------------------------------------------
+- Lição conceitual, sem exercícios. Árvore de decisão e treinamento
+  (ajuste) do modelo a partir de dados.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - BASIC DATA EXPLORATION
+---------------------------------------------------------------------
+- Carregar o arquivo de casas de Iowa com pd.read_csv() em home_data.
+- Resumo estatístico com home_data.describe().
+- Tamanho médio do lote (LotArea): ~10517 (estimado).
+- Idade da casa mais nova em 2026 (YearBuilt máximo): 16 anos (estimado).
+
+---------------------------------------------------------------------
+LIÇÃO 3 - YOUR FIRST MACHINE LEARNING MODEL
+---------------------------------------------------------------------
+- Alvo da previsão: y = home_data.SalePrice.
+- Features em X: LotArea, YearBuilt, 1stFlrSF, 2ndFlrSF, FullBath,
+  BedroomAbvGr, TotRmsAbvGrd.
+- Modelo: DecisionTreeRegressor(random_state=1), treinado com fit(X, y).
+- Previsões com predict().
+- Comparação das 5 primeiras casas (confirmado):
+    Previsões:     208500  181500  223500  140000  250000
+    Valores reais: 208500  181500  223500  140000  250000
+
+---------------------------------------------------------------------
+LIÇÃO 4 - MODEL VALIDATION
+---------------------------------------------------------------------
+- Divisão dos dados com train_test_split(X, y, random_state=1), cerca de 75%
+  para treino e 25% para validação.
+- Treino apenas com train_X e train_y; previsões em val_X.
+- Erro medido com mean_absolute_error: ~29653 (estimado).
+
+---------------------------------------------------------------------
+LIÇÃO 5 - UNDERFITTING AND OVERFITTING
+---------------------------------------------------------------------
+- Loop testando max_leaf_nodes = 5, 25, 50, 100, 250 e 500 com get_mae.
+- Resultados guardados em um dicionário; melhor tamanho escolhido com
+  min(scores, key=scores.get).
+- Curva de erro (estimado):
+    folhas:    5      25     50     100    250    500
+    MAE:    35000  29000  27400  27300  27900  29500
+- Modelo final treinado com todos os dados (X, y) e o melhor tamanho.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - RANDOM FORESTS
+---------------------------------------------------------------------
+- RandomForestRegressor(random_state=1), treinado com os dados de treino.
+- MAE de validação: 21857 (confirmado na lição 7, com o mesmo modelo).
+
+---------------------------------------------------------------------
+LIÇÃO 7 - MACHINE LEARNING COMPETITIONS
+---------------------------------------------------------------------
+- Preparação dos caminhos dos arquivos e checagem dos exercícios.
+- Modelo de referência: MAE de validação 21857 (confirmado).
+- Novo Random Forest treinado com todos os dados.
+- Previsões nas casas de test.csv e geração do submission.csv (Id,
+  SalePrice).
+- Competição: Housing Prices Competition for Kaggle Learn Users.
+- Version 1 (7 features): Public Score 21217.91640 (confirmado).
+- Melhoria: 8 features a mais (OverallQual, OverallCond, GrLivArea,
+  YearRemodAdd, HalfBath, Fireplaces, WoodDeckSF, OpenPorchSF).
+- Version 2 (15 features): MAE de validação 17530 e Public Score
+  17911.38184 (confirmados).
+
+  Versão      Features   MAE de validação   Public Score
+  Version 1       7           21857          21217.91640
+  Version 2      15           17530          17911.38184
+
+  Nesta competição o score é um erro: quanto MENOR, melhor.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+Neste curso não relatei erros de execução. Os desafios foram de
+entendimento.
+
+1. Erro zero que parecia ótimo (Lição 3)
+   - Sintoma: previsões idênticas aos preços reais.
+   - Causa: o modelo foi testado nas mesmas casas do treino e memorizou os
+     preços.
+   - Solução: separar dados de validação (Lição 4).
+
+2. Saber se um MAE é bom (Lição 4)
+   - Não existe regra geral. É preciso comparar com a escala dos preços, com
+     outros modelos e com o uso que se fará da previsão.
+
+3. Escolher o tamanho da árvore (Lição 5)
+   - Pequena demais não capta os padrões; grande demais memoriza.
+   - Solução: testar vários tamanhos e escolher pelo MAE de validação.
+
+4. Dúvidas sobre a submissão (Lição 7)
+   - Em qual notebook submeter: no próprio "Exercise: Machine Learning
+     Competitions", que gera o submission.csv.
+   - Os dois envios ficam registrados: cada versão aparece como uma linha na
+     aba Submissions, e o leaderboard considera a melhor.
+
+5. Melhorar a nota (Lição 7)
+   - Solução: acrescentar features relevantes, conferir o MAE de validação e
+     só então submeter a nova versão.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+FLUXO DE UM PROJETO
+  1. Carregar e explorar os dados (read_csv, describe, head, columns).
+  2. Definir o alvo (y) e as features (X).
+  3. Dividir em treino e validação (train_test_split).
+  4. Definir, treinar (fit) e prever (predict).
+  5. Medir o erro na validação (mean_absolute_error).
+  6. Comparar alternativas e melhorar.
+  7. Treinar com todos os dados, prever o teste e submeter.
+
+MODELOS
+- DecisionTreeRegressor: árvore de decisão para prever números.
+- max_leaf_nodes: limita o número de folhas e controla a complexidade.
+- RandomForestRegressor: várias árvores (100 por padrão) cuja média é a
+  previsão; os erros individuais tendem a se compensar.
+- Regressão prevê números (preços); classificação prevê categorias (como a
+  sobrevivência no Titanic).
+- random_state fixa a aleatoriedade e torna o resultado reproduzível.
+
+AVALIAÇÃO
+- Erro no treino é enganoso; o que vale é o erro em dados não vistos.
+- MAE: média das diferenças, sem sinal, entre o real e o previsto.
+- Underfitting: modelo simples demais. Overfitting: modelo que memoriza.
+- Depois de escolher o modelo pela validação, treina-se com todos os dados, e
+  o erro desse modelo não deve ser medido nos mesmos dados.
+
+APRENDIZADOS REGISTRADOS DURANTE O CURSO
+- Lição 3: previsões idênticas aos valores reais são sinal de alerta.
+- Evolução do erro na validação:
+    árvore sem limite      ~29653 (estimado)
+    árvore com 100 folhas  ~27300 (estimado)
+    Random Forest           21857 (confirmado)
+    Random Forest + features 17530 (confirmado)
+- Mudar só as features reduziu o MAE em 4327 (cerca de 20%) e o Public Score
+  em cerca de 3307 (15,6%), com o mesmo algoritmo.
+- A validação antecipou a melhora, e o score da Version 2 ficou próximo do
+  MAE local. O ganho na competição foi um pouco menor que na validação.
+- Algumas colunas geram erro por valores ausentes ou dados não numéricos; o
+  curso Intermediate Machine Learning ensina a tratá-las.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+Você ensinou um computador a estimar o preço de casas. Começou com um modelo
+simples, descobriu que ele estava "colando na prova", aprendeu a testá-lo
+direito, trocou por um modelo melhor e, no fim, deu mais informações a ele.
+O erro caiu bastante, e você enviou o resultado para uma competição.
+
+---------------------------------------------------------------------
+AS IDEIAS DO CURSO
+---------------------------------------------------------------------
+
+1) O QUE É UM MODELO: "o palpite de quem já viu muitas casas".
+   O primo do cenário olha casas antigas, percebe padrões de preço e usa
+   esses padrões em casas novas. O modelo faz o mesmo, com dados.
+
+2) ÁRVORE DE DECISÃO: "um jogo de perguntas".
+   A casa tem mais de 2 quartos? O lote é grande? A cada resposta, ela desce
+   um galho. No final (a folha), o palpite é o preço médio das casas
+   parecidas.
+
+3) X E y: "as pistas e a resposta".
+   X = características da casa (área, ano, banheiros...).
+   y = o preço, que queremos prever.
+       modelo.fit(X, y)      # aprender
+       modelo.predict(X_novo) # dar o palpite
+
+4) VALIDAÇÃO: "prova com questões novas".
+   No primeiro teste, o modelo acertou os preços exatos. Parecia perfeito,
+   mas eram as mesmas casas que ele tinha estudado. Por isso separei uma
+   parte dos dados que ele não vê:
+       train_X, val_X, train_y, val_y = train_test_split(X, y, random_state=1)
+
+5) MAE: "quanto erro, em média?"
+   Se o MAE é 20.000, o modelo erra cerca de US$ 20 mil por casa, para cima
+   ou para baixo. Menor é melhor. Se é bom ou ruim depende do preço das casas
+   e do que se vai fazer com a previsão.
+
+6) UNDERFITTING E OVERFITTING: "estudar pouco x decorar".
+   - Árvore pequena demais: não entendeu a matéria (underfitting).
+   - Árvore grande demais: decorou o gabarito (overfitting).
+   - O ideal fica no meio, e quem mostra é o erro na validação.
+
+7) RANDOM FOREST: "uma comissão em vez de um palpiteiro".
+   Muitas árvores, cada uma um pouco diferente, dão seu palpite, e a média é
+   a resposta. Os erros de uma compensam os de outra. Só essa troca já
+   melhorou muito o resultado.
+
+---------------------------------------------------------------------
+O MEU RESULTADO
+---------------------------------------------------------------------
+   Árvore de decisão simples ......... erro de ~29,7 mil (estimado)
+   Random Forest ..................... erro de 21,9 mil
+   Random Forest com mais features ... erro de 17,5 mil
+   Na competição: 21.218 (versão 1) -> 17.911 (versão 2)
+
+A maior surpresa: trocar de algoritmo ajuda, mas dar BOAS INFORMAÇÕES ao
+modelo (qualidade da casa, área habitável, ano da reforma...) também fez
+muita diferença, sem mudar o algoritmo.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- Erro quase zero no treino não é motivo para comemorar.
+- Não deixe os dados de validação entrarem no treino enquanto estiver
+  comparando modelos.
+- O modelo precisa receber no teste as mesmas colunas usadas no treino.
+- Nem toda coluna pode ser usada direto: texto e valores ausentes dão erro.
+- Em competição, confira se a nota é "maior é melhor" (Titanic) ou "menor é
+  melhor" (preços de casas).
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Definir X e y, treinar com fit() e prever com predict().
+2. Sempre medir o erro em dados que o modelo não viu.
+3. Simples demais erra; complexo demais decora.
+4. Random Forest é um ótimo ponto de partida.
+5. Boas features melhoram muito o modelo; compare na validação antes de
+   submeter.
+
+---------------------------------------------------------------------
+LIGAÇÃO COM OS CURSOS ANTERIORES
+---------------------------------------------------------------------
+- No curso 01, você rodou um Random Forest no Titanic copiando o tutorial.
+  Agora entende o que aquele código fazia.
+- No curso 02, funções, loops, listas e dicionários apareceram de novo, por
+  exemplo ao testar vários tamanhos de árvore.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Intermediate Machine Learning: valores ausentes, dados em texto e XGBoost,
+  para melhorar ainda mais a nota da competição.
+- Pandas: ganhar agilidade na manipulação dos dados.
+- Intro to SQL (já há uma pasta preparada).
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================

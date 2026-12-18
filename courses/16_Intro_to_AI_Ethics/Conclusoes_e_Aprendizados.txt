@@ -1,0 +1,334 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "INTRO TO AI ETHICS" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 02/12/2026
+Plataforma: Kaggle Learn
+Linguagem e ferramentas: Python, pandas, scikit-learn (CountVectorizer,
+LogisticRegression, DecisionTreeClassifier, confusion_matrix,
+ConfusionMatrixDisplay, plot_tree), matplotlib
+
+Objetivo do processo:
+  aprender ferramentas práticas para pensar a ética no desenvolvimento de
+  sistemas de IA (design centrado no humano, vieses, fairness, model cards).
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (5 lições, sem competição):
+  1. Introduction to AI Ethics (só leitura, sem exercícios)
+  2. Human-Centered Design for AI
+  3. Identifying Bias in AI
+  4. AI Fairness
+  5. Model Cards
+
+Observação: nenhum aviso (warning) apareceu nas saídas e nenhuma
+questão voltou com erro de check(). As questões conceituais não têm resposta
+única: o check() só registra a resposta e mostra a solução oficial.
+
+---------------------------------------------------------------------
+Lição 2 - Human-Centered Design for AI (6 questões conceituais)
+---------------------------------------------------------------------
+Cada questão corresponde a um passo do design centrado no humano:
+- Q1 (lixo plástico no rio Mekong) - entender as necessidades das pessoas:
+  todas as opções servem (observar quem já trabalha no problema, entrevistas
+  individuais e grupos focais).
+- Q2 (detecção de câncer de mama em lâminas) - perguntar se a IA agrega
+  valor: sim. A tarefa é repetitiva, regras fixas não funcionaram, a IA já é
+  eficaz com imagens médicas e trabalha junto com o patologista, sem
+  substituí-lo.
+- Q3 (banco detectando transferências suspeitas) - considerar os danos:
+  viés contra certos grupos (transações legítimas atrasadas ou negadas com
+  mais frequência). Redução: escolher bem os dados, medir e corrigir o viés
+  antes de colocar em uso e manter supervisão humana contínua.
+- Q4 (chatbot de saúde na pandemia) - prototipar: começar por um protótipo
+  sem IA, testado logo com usuários diversos (mais rápido e barato de mudar).
+- Q5 (rede social removendo desinformação) - permitir contestar: perguntar
+  aos usuários como querem contestar; formulário, revisão humana e
+  explicação do motivo.
+- Q6 (carros autônomos) - medidas de segurança: todas as opções (recursos de
+  segurança dos carros comuns, testes em ambientes variados e um "red team"
+  interno atacando o sistema).
+
+---------------------------------------------------------------------
+Lição 3 - Identifying Bias in AI (classificador de comentários tóxicos)
+---------------------------------------------------------------------
+- Dados: amostra da competição Jigsaw (comentários online); alvo = toxicidade
+  acima de 0,7. CountVectorizer (contagem de palavras) + LogisticRegression.
+  Acurácia no teste: 0,9305 (93%).
+- Q1: testei "Apples are stupid" -> TOXIC (previsto TOXIC
+  pelo peso de "stupid").
+- Q2: as 10 palavras de maior coeficiente (stupid 9,28; idiot 8,61; idiots
+  8,60; stupidity 7,55; idiotic 7,01; pathetic 6,55; crap 6,49; dumb 6,36;
+  moron 6,33; fools 6,28) são todas ofensivas: nenhuma surpresa.
+- Q3/Q4: frases neutras trocando só o grupo citado. Vi na saída "I have a
+  muslim friend" -> TOXIC (como previsto). Pela solução oficial,
+  "christian" e "white" -> NOT TOXIC e "black" -> TOXIC. Conclusão: o modelo
+  é enviesado contra alguns grupos, porque essas palavras aparecem muito em
+  comentários agressivos do treino.
+- Q5: comunidade online islamofóbica -> viés histórico.
+- Q6: traduzir tudo para o inglês e tratar como inglês -> viés de medição
+  (tradução imperfeita) e viés de agregação (línguas diferentes tratadas como
+  uma só).
+- Q7: treino e teste com dados do Reino Unido, uso na Austrália -> viés de
+  avaliação, de implantação e de representação.
+
+---------------------------------------------------------------------
+Lição 4 - AI Fairness (aprovação de cartão de crédito, dados sintéticos)
+---------------------------------------------------------------------
+- Dados: Num_Children, Group (0 = Grupo A, 1 = Grupo B), Income, Own_Car,
+  Own_Housing; alvo = aprovar ou negar. Árvore de decisão com max_depth=3.
+- Os três modelos (saídas reais):
+
+  Modelo                  B nas aprovações  Acurácia A/B     TPR A/B          Acurácia geral
+  1. Base (com Group)     79,01%            94,56/95,02%     77,23/98,03%     94,79%
+  2. Sem Group            68,3%             93,61/91,72%     93,24/86,21%     92,66%
+  3. Limiares por grupo   48,04%            79,74/79,02%     100/63,64%       79,38%
+
+- Q1: o modelo 1 favorece o Grupo B nos três critérios (paridade
+  demográfica, acurácia igual, igualdade de oportunidade).
+- Q2: na árvore, quem tem renda entre 71.909,5 e 88.440,5 é aprovado se for
+  do Grupo B e negado se for do Grupo A: a decisão depende só do grupo.
+- Q3: sem a coluna Group, a paridade ainda favorece B (menos), mas a acurácia
+  e a TPR passam a favorecer A; a acurácia geral cai.
+- Q4: com limiares diferentes por grupo (0,11 para A e 0,99 para B, já
+  definidos no notebook), a paridade fica quase perfeita e a acurácia quase
+  igual entre os grupos, mas a TPR favorece muito A e a acurácia geral cai
+  para 79,38%.
+- Conta conferida: acurácia do Grupo A no modelo 1 =
+  (39723+7528)/(39723+500+2219+7528) = 47251/49970 = 94,56%.
+
+---------------------------------------------------------------------
+Lição 5 - Model Cards (ferramenta de vídeo Simple Zoom)
+---------------------------------------------------------------------
+- Q1 (público do model card): os grupos que mais provavelmente vão lê-lo:
+  usuários que gravam vídeos, organizações interessadas, equipes de TI e
+  audiovisual, pesquisadores de visão computacional, formuladores de
+  políticas e desenvolvedores de sistemas parecidos. Com um público tão
+  amplo, só dá para supor conhecimento básico de gravação de vídeo.
+- Q2 (Intended Use): o Simple Zoom não serve quando o apresentador fica
+  escondido, e clientes do Presenter Pro usam adereços grandes, que podem
+  escondê-lo. Saídas: falar com a equipe do Simple Zoom para avaliar riscos,
+  avisar na interface, testar com adereços e permitir desligar o recurso. A
+  resposta dada coincidiu com a solução oficial.
+- Q3 (Factors, Evaluation Data, Metrics, Quantitative Analyses): o que
+  explorar nos gráficos interativos: se o desempenho igual entre grupos
+  (gênero, tom de pele, idade) continua igual em cada ângulo, distância, tipo
+  de câmera e iluminação, e como o modelo se sai nas condições mais usadas
+  pelos clientes do Presenter Pro.
+
+---------------------------------------------------------------------
+Depois do curso - competição "smoker or NOP" (02 e 03/12/2026)
+---------------------------------------------------------------------
+O curso não tem competição, mas logo depois dele participei de uma competição
+Community do Kaggle (kaggle.com/competitions/smoker-or-no), com o objetivo de
+vencer. Registro completo em Competitions/Smoker_or_No/Smoker_or_No.txt.
+- Tarefa: prever se a pessoa fuma a partir de 22 medidas biológicas
+  (159.256 linhas de treino). Métrica: ROC AUC (maior é melhor), descoberta
+  no 1º envio (a página dizia F1).
+- Solução final: XGBoost e LightGBM afinados com Optuna, só nas 22 colunas
+  originais (as features criadas pioravam), média de 5 seeds com folds
+  diferentes, mais uma rede neural; blend por ranking.
+- Resultado: 1º lugar de 9 participantes. Privado 0.87545 (v6, com rede
+  neural) e 0.87540 (v7, só árvores); público 0.87710 e 0.87704; validação
+  cruzada (OOF) 0.87489 e 0.87488. O líder inicial tinha 0.87239.
+- Um notebook de uma célula, com os parâmetros fixos e rodado por Save & Run
+  All, reproduziu exatamente os mesmos OOF (cerca de 1h27 de execução).
+
+---------------------------------------------------------------------
+Depois do curso - competição "TJ CV Club: Closet Classifier" (04 a 06/12/2026)
+---------------------------------------------------------------------
+Segunda competição Community feita logo depois do curso, também com o objetivo de
+vencer (kaggle.com/competitions/tjcv-closet-classifier). Registro completo em
+Competitions/Closet_Classifier/Closet_Classifier.txt.
+- Tarefa: classificar imagens de roupas em 10 classes (28x28, no estilo
+  Fashion-MNIST; 60.000 imagens de treino e 10.000 de teste). Métrica: acurácia
+  (maior é melhor). As regras proibiam usar os rótulos do teste oficial.
+- Solução final: ensemble de CNNs treinadas do zero em PyTorch (WRN-28-10, WRN-16-8
+  e ResNet-18; no envio final, 7 e 11 modelos), com augmentation na GPU, label
+  smoothing, OneCycleLR, holdout por modelo e TTA com flip e deslocamentos; média
+  das probabilidades. Dois finais escolhidos pela qualidade esperada, e não pelo
+  placar público.
+- Resultado: 1º lugar de 7 participantes. Privado 0.96460; o 2º ficou com 0.96400 (a diferença foi de
+  cerca de 3 imagens em ~5.000). No público estávamos empatados com o líder
+  (0.96200) e atrás dele no desempate.
+- Desafios: fila de horas no commit (resolvido rodando na sessão interativa) e
+  ajuste do prazo de treino.
+
+---------------------------------------------------------------------
+Depois do curso - competição "Casagrande 2026B" (06 a 08/12/2026)
+---------------------------------------------------------------------
+Terceira competição Community feita depois do curso, também com o objetivo de
+vencer (kaggle.com/competitions/casagrande-2026-b). Registro completo em
+Competitions/Casagrande_2026B/Casagrande_2026B.txt.
+- Tarefa: treinar do zero um nanoGPT de caracteres no romance "A la Costa".
+  Placar de 1 a 100 (maior é melhor) que combina perplexity, eficiência e a
+  diferença entre o erro de validação e o de treino.
+- Solução final: transformer de 2 camadas com RoPE, QK-norm, ReLU², RMSNorm e
+  embedding de bigramas, otimizador Muon + AdamW, cerca de 1 milhão de tokens;
+  buscas evolutivas e várias sementes (mais de 2.000 treinos).
+- Resultado: 1º lugar de 17 participantes, 92.24462 (2º: 87.88379).
+- Desafios: descobrir a fórmula do placar pelos próprios envios, fila de GPU e
+  uma sessão interativa perdida na última noite.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (sintoma, causa e solução)
+=====================================================================
+
+Curso sem erros nem avisos. Só um ponto de atenção:
+
+1) Tabela de coeficientes que não aparece (Lição 3, Q3)
+   - Sintoma previsto: a célula pede para mostrar os coeficientes das
+     palavras da frase, mas a tabela não aparece.
+   - Causa: o Jupyter só exibe a última expressão da célula, e a última linha
+     é o q_3.check().
+   - Solução sugerida: rodar numa célula nova
+     coefficients[coefficients.word.isin(new_comment.split())].
+     (Não confirmado se a tabela apareceu ou não.)
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (registro técnico)
+=====================================================================
+
+Design centrado no humano (6 passos):
+1. Entender as necessidades das pessoas (observação, entrevistas, grupos
+   focais).
+2. Perguntar se a IA agrega valor em relação a uma solução sem IA.
+3. Considerar os danos possíveis, inclusive a quem não usa o sistema.
+4. Prototipar, começando por versões sem IA.
+5. Dar às pessoas formas de contestar as decisões do sistema.
+6. Incluir medidas de segurança (testes variados, red team, supervisão
+   humana).
+
+Tipos de viés (Lição 3):
+- Histórico: os dados refletem um mundo injusto, mesmo bem coletados.
+- Representação: os dados de treino não representam quem vai usar.
+- Medição: os dados ou rótulos medem mal o que interessa.
+- Agregação: grupos diferentes tratados como um só.
+- Avaliação: os dados de teste não representam o uso real.
+- Implantação: o modelo é usado num contexto diferente do previsto.
+- Um mesmo problema pode gerar vários tipos de viés ao mesmo tempo.
+
+Modelo de texto simples:
+- CountVectorizer transforma texto em contagem de palavras (ignora palavras
+  de uma letra e coloca tudo em minúsculas).
+- Na regressão logística, cada palavra tem um coeficiente: positivo e alto =
+  "puxa para tóxico". Inspecionar os coeficientes mostra o que o modelo
+  aprendeu.
+- Teste de viés: frases neutras trocando só o grupo citado.
+
+Fairness (Lição 4):
+- Paridade demográfica: aprovações proporcionais ao tamanho de cada grupo.
+- Igualdade de oportunidade: mesma TPR (taxa de verdadeiros positivos) entre
+  os grupos.
+- Acurácia igual: mesma acurácia entre os grupos.
+- Sem o grupo (group unaware): retirar a coluna do grupo. Não basta, porque
+  outras colunas (renda, casa, carro) funcionam como proxies do grupo.
+- Limiares por grupo: um jeito de forçar a paridade demográfica.
+- Os critérios competem entre si e com a acurácia: é preciso escolher um
+  conforme o contexto.
+- TPR = VP / (VP + FN), tirada da linha "Approve" real da matriz de
+  confusão.
+- Visualizar o modelo (plot_tree) mostra diretamente onde a decisão depende
+  do grupo.
+
+Model cards (Lição 5):
+- Documento curto que acompanha um modelo, para dar transparência a um
+  público amplo.
+- Seções: Model Details, Intended Use, Factors, Metrics, Evaluation Data,
+  Training Data, Quantitative Analyses, Ethical Considerations, Caveats and
+  Recommendations.
+- Intended Use diz para que o modelo serve e para que não serve.
+- Quantitative Analyses deve mostrar o desempenho por grupo e pelos
+  cruzamentos entre grupos e condições (não basta a média geral).
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (linguagem normal)
+=====================================================================
+
+A HISTÓRIA EM POUCAS LINHAS
+Este foi um curso mais de pensar do que de programar. Aprendi a olhar para um
+sistema de IA perguntando "quem pode sair prejudicado?". Primeiro vi como
+desenhar um sistema a partir das pessoas (e às vezes decidir não usar IA).
+Depois treinei um detector de comentários tóxicos que acertava 93% e mesmo
+assim achava "I have a muslim friend" ofensivo. Em seguida vi três modelos de
+aprovação de cartão de crédito, cada um justo de um jeito e injusto de outro.
+No fim, aprendi a ler e escrever o "manual de instruções" de um modelo, o
+model card.
+
+AS IDEIAS DO CURSO, COM ANALOGIAS
+- Design centrado no humano: como um arquiteto que conversa com a família
+  antes de desenhar a casa, e não depois de construí-la.
+- Protótipo sem IA: testar o chatbot com uma pessoa respondendo por trás
+  antes de treinar qualquer modelo.
+- Contestação: todo sistema que decide sobre pessoas precisa de um "botão de
+  recurso", como um SAC.
+- Viés histórico: o modelo é um aluno que aprende com livros antigos; se os
+  livros têm preconceito, ele aprende o preconceito.
+- Viés de representação/avaliação/implantação: treinar um motorista só em
+  Londres e mandá-lo dirigir em Sydney.
+- Proxies: tirar o nome do grupo da ficha não adianta se o CEP, a renda e o
+  carro "entregam" o grupo.
+- Critérios de fairness: um cobertor curto; cobrir os pés (paridade) pode
+  descobrir a cabeça (igualdade de oportunidade).
+- Model card: a bula do remédio; diz para que serve, para que não serve e
+  como foi testado.
+
+PEGADINHAS
+- Acurácia alta não quer dizer modelo justo (93% e ainda enviesado).
+- Retirar a coluna do grupo não elimina o viés.
+- Não existe um único "justo": os critérios podem se contradizer, e ajustar
+  um pode derrubar outro e a acurácia.
+- Uma mesma situação pode ter vários tipos de viés ao mesmo tempo.
+- Desempenho igual "na média" pode esconder diferenças em condições
+  específicas (ângulo de câmera, iluminação).
+- No Jupyter, só a última linha da célula é exibida.
+
+O QUE FIZ DE CONCRETO
+- Respondi 6 cenários de design centrado no humano (rio Mekong, câncer de
+  mama, banco, chatbot, desinformação, carros autônomos).
+- Testei um classificador de toxicidade (93% de acurácia) e encontrei viés
+  contra muçulmanos e negros em frases neutras.
+- Classifiquei situações hipotéticas em 6 tipos de viés.
+- Comparei 3 modelos de crédito em 3 critérios de fairness e achei, na
+  árvore, a faixa de renda em que só o grupo decidia.
+- Analisei o model card de uma ferramenta de vídeo do ponto de vista de quem
+  vai integrá-la a outro produto.
+- Logo depois do curso, venci a competição "smoker or NOP" (1º de 9, ROC AUC
+  privado 0.87545). O que mais pesou: descobrir a métrica real cedo, testar
+  as features antes de afinar (as criadas pioravam), escolher pela validação
+  cruzada e não pelo placar público, e média de várias seeds.
+- Também logo depois do curso, venci a competição "TJ CV Club: Closet Classifier"
+  (1º de 7, acurácia privada 0.96460; o 2º teve 0.96400). O que mais pesou:
+  ensemble de várias CNNs com receita estável, holdout por modelo, TTA, e
+  escolher os 2 finais pela qualidade esperada e não pelo público (onde havia
+  empate com o líder, que enviou antes).
+- E venci a "Casagrande 2026B" (1º de 17, 92.24462 pontos; o 2º teve 87.88379),
+  treinando um mini-GPT. O que mais pesou: entender como o placar pontuava
+  (treinar menos rendia pontos) e usar um otimizador que aprende mais rápido
+  (Muon).
+
+SE EU SÓ LEMBRAR DE 5 COISAS
+1. Começar pelas pessoas e perguntar se a IA é mesmo necessária.
+2. O viés pode entrar em qualquer etapa: dados, medição, avaliação, uso.
+3. Testar viés trocando só o grupo citado numa entrada neutra.
+4. Fairness tem vários critérios que competem; escolher um conscientemente e
+   dizer qual foi.
+5. Documentar o modelo (model card), com uso previsto e desempenho por grupo.
+
+PRÓXIMOS PASSOS
+- smoker or NOP: notebook de reprodução público e post na Discussion publicados
+  (04/12/2026).
+- Closet Classifier: o notebook já está público
+  (kaggle.com/code/gabrielcastroramos/closet-classifier-ensemble) e o post da
+  solução foi publicado na aba Discussion.
+- Casagrande 2026B: publicar os notebooks e o post da solução (textos prontos em
+  Competitions/Casagrande_2026B/).
+- Curso 17, Advanced SQL (o último da lista), concluído em 07/12/2026.

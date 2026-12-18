@@ -1,0 +1,105 @@
+CASSAVA LEAF DISEASE CLASSIFICATION
+===================================
+
+Data: 30/11/2026
+Tipo: code competition do Kaggle (já encerrada; envios tardios aceitos, com Private e
+Public Score). O notebook de envio precisa rodar com a internet DESLIGADA, e o Kaggle
+o executa de novo com o teste oculto (cerca de 15 mil imagens).
+Link: https://www.kaggle.com/competitions/cassava-leaf-disease-classification
+Notebook: "Cassava Leaf Disease - Train"
+  - Version 1: treino (internet ON), gera cassava_model.keras.
+  - Version 2: envio (internet OFF), com a saída da Version 1 anexada como Input.
+Ponto de partida: bônus 2 do curso 13 (Computer Vision), tutorial "Getting Started:
+TPUs + Cassava Leaf Disease" (TPU). A TPU estava em fila; feito em GPU T4 x2.
+
+
+1. O DESAFIO E A MÉTRICA
+------------------------
+Classificar fotos de folhas de mandioca em 5 classes (4 doenças + saudável).
+Métrica: acurácia. MAIOR é melhor.
+
+
+2. OS DADOS
+-----------
+- train.csv (image_id, label) + train_images/ com 21397 JPEGs 800x600.
+- Classes desbalanceadas: [1087, 2189, 2386, 13158, 2577]. A classe 3 tem 61,5%
+  (chutar sempre a classe 3 daria ~0.615).
+- test_images/ público tem só 1 imagem; o teste real fica oculto.
+- Caminho no ambiente novo: /kaggle/input/competitions/cassava-leaf-disease-classification
+
+
+3. VERSÕES E SCORES
+-------------------
+Version 1/2 (mesma célula, que detecta o modo): EfficientNetB0 congelada, imagens
+224x224 (decode_jpeg com ratio=2 + resize), características extraídas uma vez
+(original + espelhada), cabeça Dropout(0.2) + Dense(5, softmax), Adam 1e-3.
+  - Tempos reais: extração 94 s, treino da cabeça 16 s (melhor época: 17).
+  - Validação (20% estratificado): acurácia 0.7773.
+  - Cabeça final treinada com todos os dados pelo melhor número de épocas.
+  - Modelo completo salvo: 17,1 MB.
+  - Private Score: 0.7769 | Public Score: 0.7759.
+
+
+4. DESAFIOS
+-----------
+- Internet obrigatoriamente desligada no envio: não dá para baixar os pesos da
+  EfficientNet. Solução: dois commits do mesmo notebook (treino com internet ->
+  saída anexada como Input -> envio sem internet). A célula detecta sozinha se há
+  cassava_model.keras nos Inputs.
+- "Internet off" é a do notebook do Kaggle (Session options), não a do computador.
+- A pontuação demora: o Kaggle roda o notebook de novo, com fila.
+- WARNING de retracing do tf.function (vem do logging do Python, não do C++):
+  inofensivo; some com tf.get_logger().setLevel('ERROR').
+
+
+5. APRENDIZADOS
+---------------
+- Code competition: o envio é o notebook, não o CSV. Ele roda de novo no teste oculto.
+- Salvar o modelo completo (base + cabeça) em .keras permite inferência offline.
+- decode_jpeg(ratio=2) decodifica pela metade do tamanho: bem mais rápido.
+- Com classes desbalanceadas, comparar a acurácia com a de chutar a classe majoritária.
+
+
+6. CÓDIGO PRINCIPAL (resumo)
+----------------------------
+MODEL_PATH = procura 'cassava_model.keras' em /kaggle/input (os.walk)
+if MODEL_PATH:
+    model = tf.keras.models.load_model(MODEL_PATH)
+else:
+    base = EfficientNetB0(include_top=False, weights='imagenet', pooling='avg')
+    base.trainable = False
+    # extração de features (original + flip), train_test_split estratificado,
+    # cabeça com EarlyStopping, cabeça final com todos os dados
+    model = tf.keras.Sequential([tf.keras.Input(shape=[224, 224, 3]), base, final_head])
+    model.save('cassava_model.keras')
+probs = model.predict(test_images)
+pd.DataFrame({'image_id': test_files, 'label': probs.argmax(-1)}).to_csv('submission.csv', index=False)
+
+
+7. IDEIAS PARA UMA PRÓXIMA TENTATIVA
+------------------------------------
+- Fine-tuning da base (descongelar as últimas camadas, learning rate baixo).
+- Imagens maiores (ex.: 380x380 com EfficientNetB4): detalhes da doença na folha.
+- Tratar o desbalanceamento (class_weight) e TTA (média com a imagem espelhada).
+
+
+8. NOTA SOBRE A ABORDAGEM (velocidade x desempenho)
+---------------------------------------------------
+Esta versão é um BASELINE RÁPIDO, feito priorizando velocidade e simplicidade, e não
+o desempenho máximo. Motivos:
+- Tempo: o curso 13 foi o único em que a demora virou problema (células de 30 a 40
+  minutos); as imagens de 800x600 são pesadas de decodificar.
+- Recursos: TPU em fila (feito em GPU T4 x2) e a exigência de internet desligada no
+  envio, que impede baixar pesos e favorece um modelo salvo e simples.
+- Propósito: é uma competição antiga, feita como prática institucional do curso, não
+  para disputar o topo do ranking.
+O que se ganhou: o fluxo de code competition (treino com internet, modelo salvo, envio
+sem internet), a técnica de extração única de características e um baseline medido.
+Limite importante: o score (0.7769) está só cerca de 16 pontos acima de chutar sempre a
+classe majoritária (0.615). Havia bastante espaço para melhorar (itens da seção 7:
+fine-tuning, imagens maiores, class_weight, TTA), principalmente porque a doença aparece
+em detalhes pequenos da folha, que o 224x224 com base congelada captura mal. Não foram
+feitos por escolha, não por limitação técnica. Citado de memória e não verificado:
+soluções com fine-tuning e imagens maiores costumam ficar bem acima deste score.
+Numa situação real, o certo é o meio termo: qualidade satisfatória em tempo razoável,
+acelerando só quando a demora for extrema.

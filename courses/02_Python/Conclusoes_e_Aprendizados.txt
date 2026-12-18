@@ -1,0 +1,287 @@
+=====================================================================
+CONCLUSÕES E APRENDIZADOS - CURSO "PYTHON" (KAGGLE)
+=====================================================================
+
+Data de conclusão: 25/11/2026
+Plataforma: Kaggle Learn
+Linguagem: Python
+
+Objetivo do processo:
+  aprofundar Python, pensando em ciência de dados.
+
+DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
+detalhado, para consulta.
+
+
+=====================================================================
+PARTE 1 - ATIVIDADES REALIZADAS
+=====================================================================
+
+Estrutura do curso (7 lições):
+  1. Hello, Python
+  2. Functions and Getting Help
+  3. Booleans and Conditionals
+  4. Lists
+  5. Loops and List Comprehensions
+  6. Strings and Dictionaries
+  7. Working with External Libraries
+
+---------------------------------------------------------------------
+LIÇÃO 1 - HELLO, PYTHON
+---------------------------------------------------------------------
+- Q0: criar a variável color = "blue" (string precisa de aspas).
+- Q1: raio e área de um círculo (radius = 1.5, area ~ 7.0686).
+- Q2: trocar duas variáveis com a, b = b, a.
+- Q3a: (5 - 3) // 2 resulta em 1.
+- Q3b (pimenta): 8 - 3 * 2 - (1 + 1) resulta em 0.
+- Q4: doces que sobram na divisão entre 3 amigos, com o operador %.
+  (121 + 77 + 109) % 3 = 1.
+
+---------------------------------------------------------------------
+LIÇÃO 2 - FUNCTIONS AND GETTING HELP
+---------------------------------------------------------------------
+- Q1: round_to_two_places(num) com round(num, 2).
+- Q2: round com segundo argumento negativo arredonda para dezena, centena,
+  milhar.
+- Q3: to_smash(total_candies, n_friends=3), com argumento opcional e
+  docstring atualizada.
+- Q4 (opcional): corrigir três códigos com erro:
+    nome digitado errado             -> NameError
+    abs(x, y) em vez de dois abs()   -> TypeError
+    return sem recuo                 -> SyntaxError
+
+---------------------------------------------------------------------
+LIÇÃO 3 - BOOLEANS AND CONDITIONALS
+---------------------------------------------------------------------
+- Q1: função sign(num), que devolve -1, 0 ou 1.
+- Q2: mensagem com singular/plural ("candy" ou "candies").
+- Q3 (pimenta): achar o bug de prepared_for_weather. Caso que falha:
+  sem guarda-chuva, sem chuva, sem capuz e fora de dia de trabalho.
+- Q4: concise_is_negative em uma linha: return number < 0.
+- Q5a/b/c: pedidos de cachorro-quente com and, or e not (todos os
+  acompanhamentos, nenhum, exatamente um molho).
+- Q6 (pimenta): exatamente um acompanhamento, somando int() de booleanos.
+- Q7 (opcional): estratégia para o blackjack. Resultado obtido:
+  21340 vitórias em 50000 partidas (42,7%).
+
+---------------------------------------------------------------------
+LIÇÃO 4 - LISTS
+---------------------------------------------------------------------
+- Q1: select_second(L), devolvendo None se não houver segundo item.
+- Q2: capitão do último time: teams[-1][1].
+- Q3: Purple Shell, trocando o primeiro e o último corredor na própria lista.
+- Q4: tamanhos de listas: [3, 2, 0, 2].
+- Q5 (pimenta): fashionably_late, usando .index() e len().
+
+---------------------------------------------------------------------
+LIÇÃO 5 - LOOPS AND LIST COMPREHENSIONS
+---------------------------------------------------------------------
+- Q1: corrigir has_lucky_number (o return False estava dentro do loop).
+- Q2: elementwise_greater_than com list comprehension.
+- Q3: menu_is_boring, comparando cada dia com o seguinte.
+- Q4 (pimenta): média do caça-níquel pelo método de Monte Carlo.
+  Resultado obtido: 0.02374345.
+
+---------------------------------------------------------------------
+LIÇÃO 6 - STRINGS AND DICTIONARIES
+---------------------------------------------------------------------
+- Q0a-e: tamanhos de strings: 0, 7, 7, 3 e 1.
+- Q1: is_valid_zip com len() e .isdigit().
+- Q2: word_search, achando documentos com uma palavra inteira, sem
+  diferenciar maiúsculas e ignorando ponto e vírgula.
+- Q3: multi_word_search, devolvendo um dicionário e reaproveitando
+  word_search.
+
+---------------------------------------------------------------------
+LIÇÃO 7 - WORKING WITH EXTERNAL LIBRARIES
+---------------------------------------------------------------------
+- Q1: melhorar o gráfico do Jimmy: eixo Y começando em 0, rótulo "Balance"
+  e (bônus) valores em dólar. O título já vinha pronto.
+- Q2 (muito difícil): corrigir best_items. A variável i era usada nos dois
+  loops. Resultado obtido depois da correção:
+    avisos de corredor sem nome nas posições 4/8 e 6/8
+    {'green shell': 4, 'banana': 1, 'red shell': 1, 'blue shell': 1,
+     'star': 1}
+- Q3 (pimenta): blackjack_hand_greater_than, com uma função auxiliar para
+  somar a mão e tratar os ases como 1 ou 11.
+
+
+=====================================================================
+PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
+=====================================================================
+
+Neste curso não relatei erros inesperados do ambiente, como aconteceu no
+curso 01. Os desafios foram dúvidas e bugs propostos pelos exercícios.
+
+1. Célula que não mostrava nada (Lição 2, Q4)
+   - Dúvida: rodei a célula do abs() e não apareceu saída.
+   - Explicação: ela só guardava o valor numa variável. Sem print, e sem
+     erro, não aparece nada. Funcionou como esperado.
+
+2. Saída que muda a cada execução (Lições 3 e 5)
+   - Blackjack e caça-níquel usam sorteio, então não há um valor exato.
+     O que vale é a faixa do resultado.
+
+3. Precedência de not / and / or (Lição 3, Q3)
+   - "not A and B" significa "(not A) and B".
+   - Solução: usar parênteses para deixar a intenção clara.
+
+4. return dentro do loop (Lição 5, Q1)
+   - Sintoma: a função decidia olhando só o primeiro número.
+   - Solução: colocar o return False depois do loop.
+
+5. Variável sobrescrita (Lição 7, Q2)
+   - Sintoma: TypeError no conjunto completo de dados, embora o exemplo
+     pequeno funcionasse.
+   - Causa: i era o número da posição e também o nome do item.
+   - Solução: renomear a variável do loop interno para item.
+
+
+=====================================================================
+PARTE 3 - APRENDIZADOS (REGISTRO TÉCNICO)
+=====================================================================
+
+SOBRE PYTHON
+- Operadores: /, //, %, ** e a ordem de precedência.
+- Troca de variáveis: a, b = b, a.
+- Funções: docstring, return, argumentos opcionais com valor padrão.
+- help() mostra a documentação; dir() lista o que um objeto oferece;
+  type() diz o tipo.
+- Booleanos: comparações já devolvem True/False; int(True) = 1.
+- Listas: índices a partir de 0, índices negativos, fatiamento, .index(),
+  mutabilidade.
+- Loops: for, range(), enumerate(), list comprehensions.
+- Strings: escapes (\' e \n), .split(), .strip(), .lower(), .isdigit(),
+  .format().
+- Dicionários: pares chave/valor, "in" para testar chaves, contagem de
+  itens, dict comprehension.
+- Bibliotecas: import, from ... import, métodos de objetos de bibliotecas
+  (ex.: gráficos do matplotlib), sobrecarga de operadores (ideia geral).
+
+SOBRE DADOS E SIMULAÇÃO
+- Método de Monte Carlo: simular muitas vezes para estimar uma média.
+- Limpeza de dados: validar formatos (CEP) e avisar sobre dados ausentes.
+- Busca em textos exige padronizar maiúsculas e pontuação.
+- Poucos registros não bastam para tirar conclusões.
+
+=====================================================================
+PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
+=====================================================================
+
+Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+
+---------------------------------------------------------------------
+A HISTÓRIA EM POUCAS LINHAS
+---------------------------------------------------------------------
+No curso anterior você aprendeu o básico de programação. Neste, aprendeu a
+usar o Python "de verdade": escrever funções mais flexíveis, repetir tarefas
+com loops, organizar dados em listas e dicionários, limpar textos, usar
+código feito por outras pessoas e caçar bugs. Os exemplos eram jogos
+(blackjack, caça-níquel, Mario Kart), mas as habilidades são as mesmas da
+ciência de dados.
+
+---------------------------------------------------------------------
+AS 7 IDEIAS DO CURSO
+---------------------------------------------------------------------
+
+1) CONTAS E VARIÁVEIS
+   /  divide (com decimais)     7 / 2  -> 3.5
+   // divide e corta            7 // 2 -> 3
+   %  é o resto                 7 % 2  -> 1
+   ** é potência                7 ** 2 -> 49
+   Trocar duas variáveis é uma linha só:  a, b = b, a
+
+2) FUNÇÕES E AJUDA: "a receita com manual e opções".
+       def sobra(doces, amigos=3):
+           """Doces que sobram na divisão."""
+           return doces % amigos
+   - amigos=3 é o valor padrão: se você não informar, vale 3.
+   - O texto entre aspas triplas é o manual (docstring).
+   - Esqueceu como algo funciona? help(round).
+
+3) DECISÕES: "perguntas de sim ou não".
+   - Uma comparação já é a resposta: return numero < 0.
+   - O "not" vem antes do "and", que vem antes do "or".
+     Na dúvida, use parênteses.
+   - True vale 1, então dá para CONTAR:
+         int(ketchup) + int(mostarda) + int(cebola) == 1
+
+4) LISTAS: "uma fila numerada, começando do zero".
+       lista[0]    primeiro
+       lista[1]    segundo
+       lista[-1]   último
+       lista[1:]   do segundo até o fim
+   - Lista dentro de lista usa dois índices: times[-1][1].
+   - Listas podem ser alteradas por dentro de uma função, e a mudança vale
+     do lado de fora.
+
+5) LOOPS: "faça isso para cada um".
+       for num in nums:                 # para cada item
+       for i in range(len(nums) - 1):   # por posição (para olhar o vizinho)
+       [num > 2 for num in nums]        # lista nova em uma linha
+   - Para "existe algum?": devolva True assim que achar, e False só DEPOIS
+     do loop.
+
+6) TEXTOS E DICIONÁRIOS
+   - Textos têm ferramentas: .lower(), .split(), .strip('.,'), .isdigit().
+   - Dicionário é como uma agenda: você procura pela CHAVE e recebe o VALOR.
+         contagem = {}
+         if item not in contagem:
+             contagem[item] = 0
+         contagem[item] += 1
+     Esse é o padrão para contar coisas.
+
+7) BIBLIOTECAS: "ferramentas que outros já fizeram".
+       from learntools.python import jimmy_slots
+   Diante de algo desconhecido, use o trio:
+       type(x)  -> o que é isso?
+       dir(x)   -> o que dá para fazer com isso?
+       help(x)  -> como se usa?
+   Foi assim que o gráfico do Jimmy ganhou título, rótulo e eixo começando
+   em zero.
+
+---------------------------------------------------------------------
+AS PEGADINHAS
+---------------------------------------------------------------------
+- A contagem começa em 0: o segundo item é [1].
+- return dentro do loop encerra tudo na primeira volta.
+- Não use o mesmo nome (como i) para duas coisas em loops aninhados.
+- Funcionar no exemplo pequeno não garante que funcione com todos os dados.
+- Procurar "casino" direto num texto acha "Casinoville"; separe em palavras
+  antes.
+- '\n' e \' contam como um caractere só.
+- Célula sem print pode rodar sem mostrar nada, e está tudo bem.
+
+---------------------------------------------------------------------
+O QUE EU FIZ DE CONCRETO
+---------------------------------------------------------------------
+- Montei uma estratégia de blackjack que venceu 42,7% de 50.000 partidas.
+- Estimei, com simulação, o lucro médio de um caça-níquel (cerca de 2,4
+  centavos por jogada).
+- Escrevi uma busca de palavras em documentos, com várias palavras-chave.
+- Validei CEPs americanos.
+- Corrigi bugs em código de outras pessoas.
+- Melhorei um gráfico usando uma biblioteca externa.
+- Comparei mãos de blackjack, tratando o ás como 1 ou 11.
+
+---------------------------------------------------------------------
+SE EU SÓ LEMBRAR DE 5 COISAS
+---------------------------------------------------------------------
+1. Índice começa em 0 e [-1] é o último.
+2. List comprehension: [conta(x) for x in lista].
+3. Dicionário liga chave a valor e é ótimo para contar.
+4. help(), dir() e type() ajudam a descobrir qualquer coisa nova.
+5. Ao caçar um bug, olhe onde está o return, se há nomes repetidos e se
+   faltam parênteses.
+
+---------------------------------------------------------------------
+PRÓXIMOS PASSOS
+---------------------------------------------------------------------
+- Intro to Machine Learning (já há uma pasta preparada: 03). Ajuda a
+  entender o modelo do Titanic feito no curso 01 e a melhorar a nota.
+- Depois: Pandas (manipulação de dados), Data Visualization e Intro to SQL.
+
+=====================================================================
+FIM DO DOCUMENTO
+=====================================================================
