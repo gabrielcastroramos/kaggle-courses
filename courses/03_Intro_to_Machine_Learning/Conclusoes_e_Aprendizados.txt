@@ -14,7 +14,7 @@ Sobre os números deste documento: "(confirmado)" indica uma saída que eu vi
 no notebook ou no site. "(estimado)" indica um valor citado de
 memória e que não foi conferido por mim.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -187,15 +187,15 @@ APRENDIZADOS REGISTRADOS DURANTE O CURSO
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Você ensinou um computador a estimar o preço de casas. Começou com um modelo
-simples, descobriu que ele estava "colando na prova", aprendeu a testá-lo
-direito, trocou por um modelo melhor e, no fim, deu mais informações a ele.
-O erro caiu bastante, e você enviou o resultado para uma competição.
+Ensinei um computador a estimar o preço de casas. Comecei com um modelo
+simples, descobri que ele estava "colando na prova", aprendi a testá-lo
+direito, troquei por um modelo melhor e, no fim, dei mais informações a ele.
+O erro caiu bastante, e enviei o resultado para uma competição.
 
 ---------------------------------------------------------------------
 AS IDEIAS DO CURSO
@@ -273,8 +273,8 @@ SE EU SÓ LEMBRAR DE 5 COISAS
 ---------------------------------------------------------------------
 LIGAÇÃO COM OS CURSOS ANTERIORES
 ---------------------------------------------------------------------
-- No curso 01, você rodou um Random Forest no Titanic copiando o tutorial.
-  Agora entende o que aquele código fazia.
+- No curso 01, rodei um Random Forest no Titanic copiando o tutorial.
+  Agora entendo o que aquele código fazia.
 - No curso 02, funções, loops, listas e dicionários apareceram de novo, por
   exemplo ao testar vários tamanhos de árvore.
 

@@ -13,7 +13,7 @@ Objetivo do processo:
   aprender a ler, transformar e visualizar dados com localização
   geográfica.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 

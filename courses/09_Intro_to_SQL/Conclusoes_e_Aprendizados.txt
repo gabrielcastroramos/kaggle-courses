@@ -10,7 +10,7 @@ biblioteca google-cloud-bigquery, pandas
 Objetivo do processo:
   aprender a consultar bancos de dados com SQL.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -150,7 +150,7 @@ PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
      EXTRACT(...) no WHERE.
 
 6. Cota de dados escaneados
-   - Usamos maximum_bytes_billed em todas as consultas e só as colunas
+   - Usei maximum_bytes_billed em todas as consultas e só as colunas
      necessárias. A coluna body (textos) exigiu limite de 270 GB.
 
 
@@ -184,14 +184,14 @@ SQL
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
 Até aqui os dados vinham em arquivos CSV. Neste curso eles estavam em bancos
 de dados enormes, no BigQuery do Google, e a forma de pedir os dados foi o
-SQL. Você fez perguntas a dados reais de crimes, poluição, educação, táxis e
+SQL. Fiz perguntas a dados reais de crimes, poluição, educação, táxis e
 Stack Overflow, e o resultado sempre voltava como um DataFrame do pandas.
 
 ---------------------------------------------------------------------

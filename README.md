@@ -6,11 +6,30 @@
 
 ## 🇬🇧 English
 
-A complete record of my study path through the **17 Kaggle Learn courses**, from *Intro to Programming* to *Advanced SQL*, plus the **13 Kaggle competitions** I entered along the way. Every course has a write-up with what was done, the problems found, what was learned and a plain-language summary. Every competition has a report with the data, the versions, the scores and the lessons.
+My learning path in data, organized around **databases** and the **five pillars of data science** (collection, cleaning, modeling, visualization, deployment). It includes the **17 Kaggle Learn courses** I completed, from *Intro to Programming* to *Advanced SQL*, and the **13 Kaggle competitions** I entered, with **1st place in 3 of them**.
 
 > The write-ups are in **Brazilian Portuguese**. Code and technical terms are kept in English.
 
-### Highlights
+### 🧭 Focus areas
+
+I am deepening these topics, which are the core of my profile (concept notes in [`concepts/data-foundations.md`](concepts/data-foundations.md)):
+
+- **Databases:** conceptual (ERM/ERD), logical (tables, PK, FK, data types) and physical modeling; relational DBMS (PostgreSQL, SQL Server, MySQL, Oracle) and NoSQL (MongoDB, DynamoDB, Redis, Cassandra).
+- **Version control:** Git and GitHub, and Liquibase for database change management.
+- **BI and analytics:** Power BI (Power Query, dimension and fact tables, DAX, dashboards), Microsoft Fabric, Tableau and Grafana.
+- **Data architecture:** OLTP vs OLAP; Data Warehouse, Data Lake and Data Lakehouse; RLS, APIs and MCP.
+
+### 🛠️ Hands-on so far, by pillar
+
+| Pillar | What I have done | Tools |
+|---|---|---|
+| Collection | SQL queries on large public datasets (crime, pollution, education, taxi trips, Stack Overflow, Hacker News); geocoding | SQL, Google BigQuery |
+| Cleaning | Missing values, scaling, dates, character encodings, inconsistent text | pandas |
+| Modeling | Regression, classification, time series, deep learning, computer vision, reinforcement learning; model explainability | scikit-learn, XGBoost, LightGBM, Optuna, TensorFlow/Keras, PyTorch, SHAP |
+| Visualization | Statistical charts and maps | matplotlib, seaborn, folium, GeoPandas |
+| Deployment | Version control and public, reproducible notebooks; BI platforms are next | Git, GitHub, Kaggle Notebooks |
+
+### 🏆 Competition highlights
 
 | Competition | Result | Metric (higher is better unless noted) |
 |---|---|---|
@@ -23,31 +42,32 @@ A complete record of my study path through the **17 Kaggle Learn courses**, from
 
 All results, in a table: [`data/competition_results.csv`](data/competition_results.csv).
 
-### Courses
+### 📚 Courses
 
-| # | Course | Write-up |
-|---|---|---|
-| 01 | Intro to Programming | [read](courses/01_Intro_to_Programming/Conclusoes_e_Aprendizados.txt) |
-| 02 | Python | [read](courses/02_Python/Conclusoes_e_Aprendizados.txt) |
-| 03 | Intro to Machine Learning | [read](courses/03_Intro_to_Machine_Learning/Conclusoes_e_Aprendizados.txt) |
-| 04 | Pandas | [read](courses/04_Pandas/Conclusoes_e_Aprendizados.txt) |
-| 05 | Intermediate Machine Learning | [read](courses/05_Intermediate_Machine_Learning/Conclusoes_e_Aprendizados.txt) |
-| 06 | Feature Engineering | [read](courses/06_Feature_Engineering/Conclusoes_e_Aprendizados.txt) |
-| 07 | Data Visualization | [read](courses/07_Data_Visualization/Conclusoes_e_Aprendizados.txt) |
-| 08 | Data Cleaning | [read](courses/08_Data_Cleaning/Conclusoes_e_Aprendizados.txt) |
-| 09 | Intro to SQL | [read](courses/09_Intro_to_SQL/Conclusoes_e_Aprendizados.txt) |
-| 10 | Machine Learning Explainability | [read](courses/10_Machine_Learning_Explainability/Conclusoes_e_Aprendizados.txt) |
-| 11 | Time Series | [read](courses/11_Time_Series/Conclusoes_e_Aprendizados.txt) |
-| 12 | Intro to Deep Learning | [read](courses/12_Intro_to_Deep_Learning/Conclusoes_e_Aprendizados.txt) |
-| 13 | Computer Vision | [read](courses/13_Computer_Vision/Conclusoes_e_Aprendizados.txt) |
-| 14 | Intro to Game AI and Reinforcement Learning | [read](courses/14_Intro_to_Game_AI_and_Reinforcement_Learning/Conclusoes_e_Aprendizados.txt) |
-| 15 | Geospatial Analysis | [read](courses/15_Geospatial_Analysis/Conclusoes_e_Aprendizados.txt) |
-| 16 | Intro to AI Ethics | [read](courses/16_Intro_to_AI_Ethics/Conclusoes_e_Aprendizados.txt) |
-| 17 | Advanced SQL | [read](courses/17_Advanced_SQL/Conclusoes_e_Aprendizados.txt) |
+| # | Course | Main pillar | Write-up |
+|---|---|---|---|
+| 01 | Intro to Programming | Foundations | [read](courses/01_Intro_to_Programming/Conclusoes_e_Aprendizados.txt) |
+| 02 | Python | Foundations | [read](courses/02_Python/Conclusoes_e_Aprendizados.txt) |
+| 03 | Intro to Machine Learning | Modeling | [read](courses/03_Intro_to_Machine_Learning/Conclusoes_e_Aprendizados.txt) |
+| 04 | Pandas | Cleaning | [read](courses/04_Pandas/Conclusoes_e_Aprendizados.txt) |
+| 05 | Intermediate Machine Learning | Modeling | [read](courses/05_Intermediate_Machine_Learning/Conclusoes_e_Aprendizados.txt) |
+| 06 | Feature Engineering | Modeling | [read](courses/06_Feature_Engineering/Conclusoes_e_Aprendizados.txt) |
+| 07 | Data Visualization | Visualization | [read](courses/07_Data_Visualization/Conclusoes_e_Aprendizados.txt) |
+| 08 | Data Cleaning | Cleaning | [read](courses/08_Data_Cleaning/Conclusoes_e_Aprendizados.txt) |
+| 09 | Intro to SQL | Databases / Collection | [read](courses/09_Intro_to_SQL/Conclusoes_e_Aprendizados.txt) |
+| 10 | Machine Learning Explainability | Modeling | [read](courses/10_Machine_Learning_Explainability/Conclusoes_e_Aprendizados.txt) |
+| 11 | Time Series | Modeling | [read](courses/11_Time_Series/Conclusoes_e_Aprendizados.txt) |
+| 12 | Intro to Deep Learning | Modeling | [read](courses/12_Intro_to_Deep_Learning/Conclusoes_e_Aprendizados.txt) |
+| 13 | Computer Vision | Modeling | [read](courses/13_Computer_Vision/Conclusoes_e_Aprendizados.txt) |
+| 14 | Intro to Game AI and Reinforcement Learning | Modeling | [read](courses/14_Intro_to_Game_AI_and_Reinforcement_Learning/Conclusoes_e_Aprendizados.txt) |
+| 15 | Geospatial Analysis | Visualization / Collection | [read](courses/15_Geospatial_Analysis/Conclusoes_e_Aprendizados.txt) |
+| 16 | Intro to AI Ethics | Responsible AI | [read](courses/16_Intro_to_AI_Ethics/Conclusoes_e_Aprendizados.txt) |
+| 17 | Advanced SQL | Databases / Collection | [read](courses/17_Advanced_SQL/Conclusoes_e_Aprendizados.txt) |
 
-### Repository layout
+### 🗂️ Repository layout
 
 ```
+concepts/       study notes: databases, version control, the five pillars, BI, data architecture
 courses/        one folder per course, with the final write-up
 competitions/   one folder per competition: report, discussion posts, final code
 data/           competition_results.csv (best result of each competition)
@@ -55,11 +75,7 @@ data/           competition_results.csv (best result of each competition)
 
 Competition data, submission files and large backups are **not** included, out of respect for each competition's rules.
 
-### Tools
-
-Python · pandas · scikit-learn · XGBoost · LightGBM · Optuna · TensorFlow/Keras · PyTorch · stable-baselines3 · GeoPandas · folium · SQL (Google BigQuery) · Kaggle Notebooks (CPU, GPU T4 x2)
-
-### Links
+### 🔗 Links
 
 - Kaggle profile: <https://www.kaggle.com/gabrielcastroramos>
 
@@ -67,11 +83,30 @@ Python · pandas · scikit-learn · XGBoost · LightGBM · Optuna · TensorFlow/
 
 ## 🇧🇷 Português
 
-Registro completo da minha trilha pelos **17 cursos do Kaggle Learn**, de *Intro to Programming* a *Advanced SQL*, e das **13 competições do Kaggle** que disputei no caminho. Cada curso tem um documento com o que foi feito, os problemas encontrados, o que foi aprendido e um resumo em linguagem normal. Cada competição tem um relatório com os dados, as versões, as pontuações e os aprendizados.
+Minha trajetória em dados, organizada em torno de **bancos de dados** e dos **cinco pilares da ciência de dados** (coleta, limpeza, modelagem, visualização e implantação). Reúne os **17 cursos do Kaggle Learn** que concluí, de *Intro to Programming* a *Advanced SQL*, e as **13 competições do Kaggle** que disputei, com o **1º lugar em 3 delas**.
 
 > Os documentos estão em **português do Brasil**. O código e os termos técnicos ficam em inglês.
 
-### Destaques
+### 🧭 Áreas de foco
+
+Estou aprofundando estes temas, que são o centro do meu perfil (notas de conceitos em [`concepts/data-foundations.md`](concepts/data-foundations.md)):
+
+- **Bancos de dados:** modelagem conceitual (MER/DER), lógica (tabelas, PK, FK, tipos de dados) e física; SGBDs relacionais (PostgreSQL, SQL Server, MySQL, Oracle) e NoSQL (MongoDB, DynamoDB, Redis, Cassandra).
+- **Controle de versão:** Git e GitHub, e Liquibase para gerenciar mudanças no banco.
+- **BI e análise:** Power BI (Power Query, tabelas dimensão e fato, DAX, dashboards), Microsoft Fabric, Tableau e Grafana.
+- **Arquitetura de dados:** OLTP x OLAP; Data Warehouse, Data Lake e Data Lakehouse; RLS, APIs e MCP.
+
+### 🛠️ O que já fiz na prática, por pilar
+
+| Pilar | O que fiz | Ferramentas |
+|---|---|---|
+| Coleta | Consultas SQL em grandes bases públicas (crimes, poluição, educação, corridas de táxi, Stack Overflow, Hacker News); geocodificação | SQL, Google BigQuery |
+| Limpeza | Valores ausentes, escalas, datas, codificação de caracteres, textos inconsistentes | pandas |
+| Modelagem | Regressão, classificação, séries temporais, deep learning, visão computacional, aprendizado por reforço; explicabilidade de modelos | scikit-learn, XGBoost, LightGBM, Optuna, TensorFlow/Keras, PyTorch, SHAP |
+| Visualização | Gráficos estatísticos e mapas | matplotlib, seaborn, folium, GeoPandas |
+| Implantação | Controle de versão e notebooks públicos e reproduzíveis; plataformas de BI são o próximo passo | Git, GitHub, Kaggle Notebooks |
+
+### 🏆 Destaques das competições
 
 | Competição | Resultado | Métrica (maior é melhor, salvo indicação) |
 |---|---|---|
@@ -84,13 +119,14 @@ Registro completo da minha trilha pelos **17 cursos do Kaggle Learn**, de *Intro
 
 Todos os resultados, em tabela: [`data/competition_results.csv`](data/competition_results.csv).
 
-### Cursos
+### 📚 Cursos
 
-A lista de cursos está na seção em inglês acima; os links levam aos mesmos documentos em português.
+A lista de cursos, com o pilar principal de cada um, está na seção em inglês acima; os links levam aos mesmos documentos em português.
 
-### Organização do repositório
+### 🗂️ Organização do repositório
 
 ```
+concepts/       notas de estudo: bancos de dados, controle de versão, os cinco pilares, BI, arquitetura de dados
 courses/        uma pasta por curso, com o documento final
 competitions/   uma pasta por competição: relatório, posts da discussão, código final
 data/           competition_results.csv (melhor resultado de cada competição)
@@ -98,11 +134,7 @@ data/           competition_results.csv (melhor resultado de cada competição)
 
 Os dados das competições, os arquivos de envio e os backups grandes **não** estão incluídos, em respeito às regras de cada competição.
 
-### Ferramentas
-
-Python · pandas · scikit-learn · XGBoost · LightGBM · Optuna · TensorFlow/Keras · PyTorch · stable-baselines3 · GeoPandas · folium · SQL (Google BigQuery) · Kaggle Notebooks (CPU, GPU T4 x2)
-
-### Links
+### 🔗 Links
 
 - Perfil no Kaggle: <https://www.kaggle.com/gabrielcastroramos>
 

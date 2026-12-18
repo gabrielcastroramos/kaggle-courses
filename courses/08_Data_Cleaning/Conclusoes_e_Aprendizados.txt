@@ -10,7 +10,7 @@ scikit-learn, charset_normalizer, fuzzywuzzy
 Objetivo do processo:
   aprender a limpar dados reais e bagunçados.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -126,7 +126,7 @@ PARTE 2 - DESAFIOS ENCONTRADOS (E COMO FORAM RESOLVIDOS)
    - Solução: localizar pelo tamanho do texto e corrigir antes de converter.
 
 5. Datas antigas demais (Bônus da Lição 3)
-   - to_datetime não cobre datas tão antigas; usamos números.
+   - to_datetime não cobre datas tão antigas; usei números.
 
 6. Detector de codificação diferente da sugestão (Lição 4)
    - Solução: comparar as duas leituras; não havia diferença.
@@ -166,14 +166,14 @@ TEXTOS INCONSISTENTES
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
 Dados reais vêm sujos: com buracos, escalas malucas, datas em texto, letras
-embaralhadas e o mesmo nome escrito de várias formas. Neste curso você
-aprendeu a arrumar cada um desses problemas, e ainda foi além nas práticas
+embaralhadas e o mesmo nome escrito de várias formas. Neste curso
+aprendi a arrumar cada um desses problemas, e ainda fui além nas práticas
 opcionais.
 
 ---------------------------------------------------------------------

@@ -9,7 +9,7 @@ Linguagem e biblioteca: Python, pandas
 Objetivo do processo:
   aprender a manipular e analisar dados com o pandas.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -149,7 +149,7 @@ Neste curso não relatei erros que interrompessem a execução.
      de 0.79705 para 0.79214 na competição.
    - Causa provável: uma única divisão dos dados depende de sorte, e a
      escolha do melhor max_depth favoreceu aquele sorteio.
-   - O que fizemos: validação cruzada e novas features (V3). A V3 subiu para
+   - O que fiz: validação cruzada e novas features (V3). A V3 subiu para
      0.79401, mas ainda ficou abaixo da V1.
 
 
@@ -197,12 +197,12 @@ APLICAÇÃO EM COMPETIÇÃO (SPACESHIP TITANIC)
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-O pandas é como uma planilha comandada por código. Neste curso você aprendeu
+O pandas é como uma planilha comandada por código. Neste curso aprendi
 a abrir tabelas, escolher partes delas, resumir, agrupar, limpar buracos nos
 dados e juntar tabelas diferentes. Muita coisa que antes exigia um loop
 passou a caber em uma linha.
@@ -277,13 +277,13 @@ O QUE EU FIZ DE CONCRETO
 ---------------------------------------------------------------------
 A COMPETIÇÃO QUE VEIO DEPOIS: SPACESHIP TITANIC
 ---------------------------------------------------------------------
-Com o pandas fresco na cabeça, você pegou um problema novo: adivinhar quais
+Com o pandas fresco na cabeça, peguei um problema novo: adivinhar quais
 passageiros de uma nave foram parar em outra dimensão. O pandas serviu para
 olhar os dados, tapar os buracos e preparar as colunas; o Random Forest fez
 os palpites.
 
-O primeiro modelo, o mais simples, acertou 79,7% na competição. Depois você
-tentou melhorar duas vezes, dando mais informações a ele. Nos seus testes
+O primeiro modelo, o mais simples, acertou 79,7% na competição. Depois
+tentei melhorar duas vezes, dando mais informações a ele. Nos meus testes
 parecia ter funcionado, mas na competição as duas tentativas ficaram um
 pouco abaixo da primeira.
 
@@ -304,7 +304,7 @@ SE EU SÓ LEMBRAR DE 5 COISAS
 ---------------------------------------------------------------------
 LIGAÇÃO COM OS CURSOS ANTERIORES
 ---------------------------------------------------------------------
-- No curso de Python, você contava itens com dicionário e loop; aqui,
+- No curso de Python, eu contava itens com dicionário e loop; aqui,
   value_counts() e groupby() fazem isso direto.
 - No curso de Machine Learning, read_csv, describe e a seleção de colunas
   apareceram rapidamente; agora fazem sentido por inteiro.

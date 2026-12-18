@@ -9,7 +9,7 @@ Linguagem e bibliotecas: Python, pandas, scikit-learn, XGBoost
 Objetivo do processo:
   melhorar a qualidade de modelos de machine learning em dados reais.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -184,12 +184,12 @@ EVOLUÇÃO NA COMPETIÇÃO
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Você já sabia treinar um modelo. Neste curso aprendeu a lidar com dados
+Eu já sabia treinar um modelo. Neste curso aprendi a lidar com dados
 bagunçados (com buracos e com texto), a organizar o preparo, a testar com mais
 confiança, a usar um algoritmo mais forte e a desconfiar de resultados bons
 demais. Na competição de preços de casas, o erro caiu de 17,9 mil para

@@ -9,7 +9,7 @@ Linguagem: Python
 Objetivo do processo:
   aprofundar Python, pensando em ciência de dados.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -169,12 +169,12 @@ SOBRE DADOS E SIMULAÇÃO
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-No curso anterior você aprendeu o básico de programação. Neste, aprendeu a
+No curso anterior aprendi o básico de programação. Neste, aprendi a
 usar o Python "de verdade": escrever funções mais flexíveis, repetir tarefas
 com loops, organizar dados em listas e dicionários, limpar textos, usar
 código feito por outras pessoas e caçar bugs. Os exemplos eram jogos

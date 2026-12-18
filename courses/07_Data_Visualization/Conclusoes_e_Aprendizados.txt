@@ -9,7 +9,7 @@ Linguagem e bibliotecas: Python, pandas, matplotlib, seaborn
 Objetivo do processo:
   aprender a criar gráficos claros e a contar histórias com dados.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -177,16 +177,16 @@ INTERPRETAÇÃO
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Você aprendeu a transformar tabelas em figuras que contam histórias:
+Aprendi a transformar tabelas em figuras que contam histórias:
 quem lidera um ranking, quando um museu lota, que plataforma vai mal em jogos
 de corrida, do que as pessoas gostam em doces e como diferenciar tipos de
-tumor. No fim, escolheu seus próprios dados, sobre vendas de imóveis em Nova
-York, limpou tudo e fez dois gráficos.
+tumor. No fim, escolhi meus próprios dados, sobre vendas de imóveis em Nova
+York, limpei tudo e fiz dois gráficos.
 
 ---------------------------------------------------------------------
 QUAL GRÁFICO USAR

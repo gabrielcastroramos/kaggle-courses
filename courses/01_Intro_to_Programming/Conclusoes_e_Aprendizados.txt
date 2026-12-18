@@ -10,7 +10,7 @@ Objetivo do processo:
   aprender programação do zero, pensando em ciência de dados e
   machine learning.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -200,16 +200,16 @@ SOBRE ML (primeiro contato)
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Você nunca tinha programado e saiu do curso sabendo escrever pequenos
+Eu nunca tinha programado e saí do curso sabendo escrever pequenos
 programas em Python que calculam coisas, tomam decisões e trabalham com
-conjuntos de dados. Ainda fez uma submissão de verdade numa competição de
-machine learning (Titanic) e tirou 77,5% de acerto, só copiando e entendendo
-o básico do código. Ou seja: já saiu usando o que aprendeu.
+conjuntos de dados. Ainda fiz uma submissão de verdade numa competição de
+machine learning (Titanic) e tirei 77,5% de acerto, só copiando e entendendo
+o básico do código. Ou seja: já saí usando o que aprendi.
 
 ---------------------------------------------------------------------
 AS 5 IDEIAS DO CURSO (E O QUE CADA UMA SIGNIFICA)

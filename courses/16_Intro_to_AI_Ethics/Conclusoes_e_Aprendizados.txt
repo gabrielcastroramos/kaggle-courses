@@ -12,7 +12,7 @@ Objetivo do processo:
   aprender ferramentas práticas para pensar a ética no desenvolvimento de
   sistemas de IA (design centrado no humano, vieses, fairness, model cards).
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 

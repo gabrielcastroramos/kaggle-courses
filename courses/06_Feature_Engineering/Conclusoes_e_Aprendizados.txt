@@ -10,7 +10,7 @@ category_encoders (MEstimateEncoder)
 Objetivo do processo:
   aprender a criar e escolher features que melhorem um modelo.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -183,13 +183,13 @@ OUTLIERS
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-Antes você melhorava o modelo mexendo no algoritmo e no tratamento dos dados.
-Neste curso aprendeu a melhorar as PISTAS que o modelo recebe: descobrir
+Antes eu melhorava o modelo mexendo no algoritmo e no tratamento dos dados.
+Neste curso aprendi a melhorar as PISTAS que o modelo recebe: descobrir
 quais importam, inventar novas, agrupar casas parecidas e transformar textos
 em números úteis, sem trapacear.
 
@@ -249,8 +249,8 @@ O QUE EU FIZ DE CONCRETO
 ---------------------------------------------------------------------
 A COMPETIÇÃO QUE VEIO DEPOIS: HOUSE PRICES
 ---------------------------------------------------------------------
-Com tudo fresco, você entrou na competição oficial de preços de casas e
-melhorou o resultado em três passos: um modelo inicial, depois um XGBoost mais
+Com tudo fresco, entrei na competição oficial de preços de casas e
+melhorei o resultado em três passos: um modelo inicial, depois um XGBoost mais
 bem ajustado com algumas features novas e, por fim, a média entre dois modelos
 diferentes. O erro caiu de 0,137 para 0,120.
 
@@ -259,8 +259,8 @@ que erram de formas diferentes (como pedir a opinião de duas pessoas com
 experiências distintas) deu um ganho extra. As features novas, desta vez,
 ajudaram pouco.
 
-Depois, você rodou o notebook da lição bônus, que junta as técnicas do curso
-em um projeto completo. Ele chegou a 0,129: um bom resultado, mas atrás do seu
+Depois, rodei o notebook da lição bônus, que junta as técnicas do curso
+em um projeto completo. Ele chegou a 0,129: um bom resultado, mas atrás do meu
 notebook. Serve como modelo de organização (uma função para cada etapa), e
 mostra que mais técnicas não significam, sozinhas, uma nota melhor.
 

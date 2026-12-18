@@ -10,7 +10,7 @@ biblioteca google-cloud-bigquery, pandas
 Objetivo do processo:
   aprender recursos avançados de SQL.
 
-DICA DE LEITURA: se você só quer lembrar o que aprendeu, pule direto para a
+DICA DE LEITURA: para uma leitura rápida do que aprendi, vá direto para a
 PARTE 4 (o resumo em linguagem normal). As partes 1 a 3 são o registro
 detalhado, para consulta.
 
@@ -163,12 +163,12 @@ EFICIÊNCIA
 PARTE 4 - RESUMO PARA LEMBRAR DE TUDO (LINGUAGEM NORMAL)
 =====================================================================
 
-Se um dia você pensar "o que eu aprendi nesse curso?", é isso aqui.
+Resumo, em linguagem normal, do que aprendi neste curso.
 
 ---------------------------------------------------------------------
 A HISTÓRIA EM POUCAS LINHAS
 ---------------------------------------------------------------------
-No Intro to SQL você aprendeu a pedir dados. Aqui aprendeu a fazer perguntas
+No Intro to SQL aprendi a pedir dados. Aqui aprendi a fazer perguntas
 mais difíceis: juntar tabelas sem perder linhas, comparar cada linha com as
 vizinhas, abrir colunas que guardam listas e escrever consultas que gastam
 menos. Foi o último dos 17 cursos.
